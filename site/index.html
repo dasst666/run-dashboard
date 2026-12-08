@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мой бег</title>
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мой бег">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#0b0b0c; --card:#161618; --card2:#1d1d20; --line:#2a2a2e; --grid:#232327;
+  --text:#f2f2f3; --muted:#9a9aa1; --faint:#6b6b72;
+  --accent:#ff6a1f; --accent-soft:rgba(255,106,31,.18);
+  --lime:#c6f432; --lime-soft:rgba(198,244,50,.12); --miss:#ff8a4c;
+  --h0:#222226; --h1:#5a2a12; --h2:#94411a; --h3:#d25a1f; --h4:#ff8a4c;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media (max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.c3{grid-column:span 6}}
+.kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi .val{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:15px;font-weight:500;color:var(--muted);margin-left:3px}
+.kpi .foot{color:var(--muted);font-size:13px;margin-top:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--card2);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:600}
+.seg button.on{background:var(--text);color:#111}
+.stats3{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 10px}
+.stats3 div span{display:block;color:var(--muted);font-size:13px}
+.stats3 div b{font-size:22px;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+.tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.35;z-index:10;opacity:0;transition:opacity .08s;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.tip b{font-variant-numeric:tabular-nums}
+.tip .m{color:var(--muted)}
+/* heatmap */
+.hm-scroll{overflow-x:auto;padding-bottom:4px}
+.legend{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;justify-content:flex-end;margin-top:8px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr) 44px;gap:8px 4px;align-items:center;text-align:center}
+.cal .dow{color:var(--muted);font-size:13px;padding-bottom:4px}
+.day{width:40px;height:40px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid #3a3a3f;color:var(--text);position:relative;font-variant-numeric:tabular-nums}
+.day.out{border-color:transparent;color:var(--faint)}
+.day.past{border-color:transparent;background:#232327}
+.day.run{background:var(--text);border-color:var(--text);color:#111;font-weight:700}
+.day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
+.day.future{border-color:#3a3a3f}
+.wk{width:28px;height:28px;margin:auto;border-radius:50%;border:1.5px solid #3a3a3f;display:flex;align-items:center;justify-content:center;font-size:14px}
+.wk.ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+.calnav{display:flex;gap:6px}
+.calnav button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:16px}
+.flame{display:flex;align-items:center;gap:14px}
+.flame .n{font-size:44px;font-weight:800;color:var(--accent);line-height:1}
+/* attendance */
+.att{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto;padding-right:2px}
+.wkrow{border:1px solid rgba(198,244,50,.25);background:var(--lime-soft);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wkrow.zero{border-color:rgba(255,138,76,.35);background:rgba(255,90,30,.08)}
+.wkrow.cur{border-style:dashed}
+.wkrow .d{font-size:15px}
+.wkrow .d .m{color:var(--muted);font-size:13px}
+.wkrow .days{display:flex;gap:10px;margin-top:3px;font-size:13px;flex-wrap:wrap}
+.yes{color:var(--lime)} .no{color:var(--miss)} .extra{color:var(--muted)}
+.wkrow .cnt{font-weight:700;font-variant-numeric:tabular-nums;color:var(--lime)}
+.wkrow.zero .cnt{color:var(--miss)}
+.bar{height:10px;border-radius:999px;background:#2a2a2e;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:999px}
+.goalhead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.goalhead b{color:var(--lime);font-size:17px;letter-spacing:0}
+/* records */
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rec{background:var(--card2);border-radius:14px;padding:12px 14px}
+.rec span{display:block;color:var(--muted);font-size:12px}
+.rec b{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+.rec em{font-style:normal;color:var(--faint);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:8px;text-align:right;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+.tbl{overflow-x:auto}
+.empty{color:var(--muted);padding:40px;text-align:center}
+footer{color:var(--faint);font-size:12px;margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Мой бег</h1>
+    <div class="sub" id="updated"></div>
+  </header>
+  <div id="app" class="grid"><div class="card c12 empty">Загружаю данные…</div></div>
+  <footer>Данные: Garmin Connect · обновляется автоматически раз в день</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(async function(){
+const $ = (s, el=document) => el.querySelector(s);
+const MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const MONTHS_FULL = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTHS_GEN = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const GOAL_WEEK = 3, GOAL_MONTH = 12, CLUB_DAYS = [1,3,5]; // Tue, Thu, Sat (Mon=0)
+
+let data;
+try { data = await (await fetch('data/runs.json', {cache:'no-cache'})).json(); }
+catch(e){ $('#app').innerHTML = '<div class="card c12 empty">Пока нет данных. Запусти workflow «Update runs» в GitHub Actions.</div>'; return; }
+
+// ---------- helpers ----------
+const pad = n => String(n).padStart(2,'0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseLocal = s => { const [a,b='00:00:00'] = s.split(/[ T]/); const [y,m,d]=a.split('-').map(Number); const [hh,mm]=b.split(':').map(Number); return new Date(y,m-1,d,hh||0,mm||0); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay()+6)%7; return addDays(x,-w); };
+const dowMon = d => (d.getDay()+6)%7;
+const km = m => m/1000;
+const f1 = x => x.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2 = x => x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0 = x => Math.round(x).toLocaleString('ru-RU');
+const pace = s => { if(!isFinite(s)||s<=0) return '—'; const m=Math.floor(s/60), ss=Math.round(s%60); return ss===60?`${m+1}:00`:`${m}:${pad(ss)}`; };
+const dur = s => { s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h} ч ${pad(m)} мин`:`${m} мин`; };
+const clock = s => { s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), ss=s%60; return h?`${h}:${pad(m)}:${pad(ss)}`:`${m}:${pad(ss)}`; };
+const dShort = d => `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
+const range = (a,b) => a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MONTHS_GEN[a.getMonth()]}` : `${dShort(a)} – ${dShort(b)}`;
+const plural = (n, one, few, many) => { const a=n%10, b=n%100; return a===1&&b!==11?one:(a>=2&&a<=4&&(b<12||b>14)?few:many); };
+
+const tip = $('#tip');
+function showTip(html, ev){ tip.innerHTML = html; tip.style.opacity = 1; moveTip(ev); }
+function moveTip(ev){ const p = ev.touches?ev.touches[0]:ev; const w = tip.offsetWidth, h = tip.offsetHeight; let x = p.clientX+14, y = p.clientY-h-12; if(x+w>innerWidth-8) x = p.clientX-w-14; if(y<8) y = p.clientY+16; tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+const svgEl = (tag, attrs={}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ---------- data model ----------
+const runs = data.runs.filter(r => r.startTimeLocal && r.distance > 0).map(r => {
+  const d = parseLocal(r.startTimeLocal);
+  const t = r.movingDuration || r.duration || 0;
+  return {...r, date:d, day:key(d), km:km(r.distance), t, pace: t/(r.distance/1000)};
+}).sort((a,b)=>a.date-b.date);
+if(!runs.length){ $('#app').innerHTML = '<div class="card c12 empty">Пробежек не найдено.</div>'; return; }
+$('#updated').textContent = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+
+const byDay = new Map();
+for(const r of runs){ const x = byDay.get(r.day) || {km:0,n:0,t:0,runs:[]}; x.km+=r.km; x.n++; x.t+=r.t; x.runs.push(r); byDay.set(r.day,x); }
+const today = new Date(); today.setHours(0,0,0,0);
+const thisMon = monday(today);
+const first = runs[0].date;
+
+function weekAgg(mon){ let k=0,n=0,t=0,el=0; const days=new Set(); for(let i=0;i<7;i++){ const d=key(addDays(mon,i)); const x=byDay.get(d); if(x){ k+=x.km; n+=x.n; t+=x.t; days.add(i); for(const r of x.runs) el+=r.elevationGain||0; } } return {mon,km:k,n,t,el,days}; }
+const weeks = []; for(let m = monday(first); m <= thisMon; m = addDays(m,7)) weeks.push(weekAgg(m));
+function monthAgg(y,mo){ let k=0,n=0,t=0; for(const r of runs) if(r.date.getFullYear()===y && r.date.getMonth()===mo){k+=r.km;n++;t+=r.t;} return {y,mo,km:k,n,t}; }
+
+// streaks
+let curWeekStreak = 0, streakRuns = 0;
+{ let i = weeks.length-1; if(weeks[i] && weeks[i].n===0) i--; for(; i>=0 && weeks[i].n>0; i--){ curWeekStreak++; streakRuns+=weeks[i].n; } }
+let bestWeekStreak=0, s=0; for(const w of weeks){ s = w.n>0 ? s+1 : 0; bestWeekStreak=Math.max(bestWeekStreak,s); }
+let bestDayStreak=0, ds=0, prev=null; for(const d of [...byDay.keys()].sort()){ const dt=parseLocal(d); ds = prev && key(addDays(prev,1))===d ? ds+1 : 1; prev=dt; bestDayStreak=Math.max(bestDayStreak,ds); }
+let goalWeekStreak=0; { let i=weeks.length-1; if(weeks[i] && weeks[i].n<GOAL_WEEK) i--; for(; i>=0 && weeks[i].n>=GOAL_WEEK; i--) goalWeekStreak++; }
+
+// ---------- layout ----------
+const app = $('#app'); app.innerHTML = '';
+const card = (cls, html) => { const c = document.createElement('div'); c.className = 'card '+cls; c.innerHTML = html; app.appendChild(c); return c; };
+
+const tw = weeks[weeks.length-1];
+const tm = monthAgg(today.getFullYear(), today.getMonth());
+const ty = runs.filter(r=>r.date.getFullYear()===today.getFullYear());
+const allKm = runs.reduce((a,r)=>a+r.km,0);
+card('c3 kpi', `<div class="label">Эта неделя</div><div class="val">${f1(tw.km)}<small>км</small></div><div class="foot">${tw.n} из ${GOAL_WEEK} · ${dur(tw.t)} · ↑${f0(tw.el)} м</div>`);
+card('c3 kpi', `<div class="label">Этот месяц</div><div class="val">${tm.n}<small>/ ${GOAL_MONTH}</small></div><div class="foot">${f1(tm.km)} км · ${dur(tm.t)}</div>`);
+card('c3 kpi', `<div class="label">${today.getFullYear()} год</div><div class="val">${f0(ty.reduce((a,r)=>a+r.km,0))}<small>км</small></div><div class="foot">${ty.length} ${plural(ty.length,'пробежка','пробежки','пробежек')}</div>`);
+card('c3 kpi', `<div class="label">Всего</div><div class="val">${runs.length}<small>${plural(runs.length,'пробежка','пробежки','пробежек')}</small></div><div class="foot">${f0(allKm)} км с ${dShort(first)} ${first.getFullYear()}</div>`);
+
+// ---------- weekly volume (Strava-like) ----------
+const wv = card('c8', `<div class="row"><div><h2>Недельный объём</h2><div class="sub">км в неделю</div></div><div class="seg" id="wvseg"><button data-n="12" class="on">12 нед</button><button data-n="26">26 нед</button><button data-n="52">52 нед</button></div></div>
+<div class="stats3"><div><span>Расстояние</span><b>${f2(tw.km)} км</b></div><div><span>Время</span><b>${dur(tw.t)}</b></div><div><span>Набор высоты</span><b>${f0(tw.el)} м</b></div></div><div id="wvchart"></div>`);
+function lineChart(el, pts, {fmtY=v=>v, tipFn, xLabel, H=220}){
+  el.innerHTML=''; const W = Math.max(300, el.clientWidth||760), padL = 8, padR = 44, padT = 14, padB = 26;
+  const max = Math.max(10, ...pts.map(p=>p.v)); const step = max>80?40:max>40?20:10; const top = Math.ceil(max/step)*step;
+  const X = i => padL + (pts.length===1?0:i*(W-padL-padR)/(pts.length-1)); const Y = v => padT + (H-padT-padB)*(1-v/top);
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`}); el.appendChild(svg);
+  const defs = svgEl('defs'); defs.innerHTML = `<linearGradient id="g${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a1f" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient>`; svg.appendChild(defs);
+  for(let v=0; v<=top; v+=step){ svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:Y(v),y2:Y(v),stroke:'#2a2a2e','stroke-width':1})); const t=svgEl('text',{x:W-padR+8,y:Y(v)+4}); t.textContent = fmtY(v); svg.appendChild(t); }
+  let lastM=-1; pts.forEach((p,i)=>{ const lab = xLabel(p,i,lastM); if(lab){ lastM = lab.m; const t=svgEl('text',{x:X(i),y:H-6,'text-anchor':'middle'}); t.textContent=lab.text; svg.appendChild(t);} });
+  const d = pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  svg.appendChild(svgEl('path',{d:d+`L${X(pts.length-1)},${Y(0)}L${X(0)},${Y(0)}Z`,fill:`url(#g${el.id})`}));
+  svg.appendChild(svgEl('path',{d,fill:'none',stroke:'#ff6a1f','stroke-width':2.5,'stroke-linejoin':'round'}));
+  const small = pts.length>30;
+  pts.forEach((p,i)=>{ if(!small || i===pts.length-1) svg.appendChild(svgEl('circle',{cx:X(i),cy:Y(p.v),r:i===pts.length-1?6:4.5,fill:i===pts.length-1?'#ff6a1f':'#161618',stroke:'#ff6a1f','stroke-width':2.2})); });
+  const cross = svgEl('line',{y1:padT,y2:H-padB,stroke:'#f2f2f3','stroke-width':1.5,opacity:0}); svg.appendChild(cross);
+  const dot = svgEl('circle',{r:6,fill:'#ff6a1f',stroke:'#161618','stroke-width':2,opacity:0}); svg.appendChild(dot);
+  const hit = svgEl('rect',{x:0,y:0,width:W,height:H,fill:'transparent'}); svg.appendChild(hit);
+  const on = ev => { const pt = ev.touches?ev.touches[0]:ev; const r = svg.getBoundingClientRect(); const x = (pt.clientX-r.left)*W/r.width; let i = Math.round((x-padL)/((W-padL-padR)/Math.max(1,pts.length-1))); i=Math.max(0,Math.min(pts.length-1,i)); cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',.6); dot.setAttribute('cx',X(i)); dot.setAttribute('cy',Y(pts[i].v)); dot.setAttribute('opacity',1); showTip(tipFn(pts[i]), ev); };
+  hit.addEventListener('mousemove',on); hit.addEventListener('touchstart',on,{passive:true}); hit.addEventListener('touchmove',on,{passive:true});
+  hit.addEventListener('mouseleave',()=>{hideTip();cross.setAttribute('opacity',0);dot.setAttribute('opacity',0);});
+}
+function drawWeekly(n){
+  const pts = []; for(let i=n-1;i>=0;i--){ const m = addDays(thisMon,-7*i); pts.push({...weekAgg(m), v:weekAgg(m).km}); }
+  lineChart($('#wvchart'), pts, {fmtY:v=>v+' км', xLabel:(p,i,lastM)=>{ const m = addDays(p.mon,3).getMonth(); return m!==lastM && i>0 ? {m, text:MONTHS[m].toUpperCase()} : (i===0?{m,text:''}:null); },
+    tipFn:p=>`<div class="m">${range(p.mon, addDays(p.mon,6))}</div><b>${f2(p.km)} км</b> · ${p.n} ${plural(p.n,'пробежка','пробежки','пробежек')}<br><span class="m">${dur(p.t)}${p.n?` · темп ${pace(p.t/p.km)}/км`:''}</span>`});
+}
+$('#wvchart').id = 'wvchart'; drawWeekly(12);
+$('#wvseg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)); drawWeekly(+b.dataset.n); });
+
+// ---------- streak card ----------
+card('c4', `<h2>Серия активностей</h2><div class="sub">недели подряд хотя бы с одной пробежкой</div>
+<div class="flame" style="margin:18px 0 16px"><svg viewBox="0 0 24 24" width="54" height="54" style="width:54px"><path fill="#ff6a1f" d="M12 2s1 3.5-1.5 6.5S7 13 7 15.5A5 5 0 0 0 12 21a5.5 5.5 0 0 0 5.5-5.5c0-3-2-4.5-2-4.5s.2 2.2-1.3 3C14.5 10 12 2 12 2Z"/></svg><div><div class="n">${curWeekStreak}</div><div class="sub">${plural(curWeekStreak,'неделя','недели','недель')} · ${streakRuns} ${plural(streakRuns,'тренировка','тренировки','тренировок')} в серии</div></div></div>
+<div class="recs"><div class="rec"><span>Лучшая серия</span><b>${bestWeekStreak} нед</b></div><div class="rec"><span>Подряд ${GOAL_WEEK}+ в неделю</span><b>${goalWeekStreak} нед</b></div><div class="rec"><span>Дней подряд (рекорд)</span><b>${bestDayStreak}</b></div><div class="rec"><span>Недель с ${GOAL_WEEK}+ (всего)</span><b>${weeks.filter(w=>w.n>=GOAL_WEEK).length}</b></div></div>`);
+
+// ---------- GitHub-style heatmap ----------
+const hmCard = card('c12', `<div class="row"><div><h2 id="hmTitle"></h2><div class="sub">каждый квадратик — день, цвет — километры</div></div><div class="seg" id="hmseg"></div></div><div class="hm-scroll" id="hm"></div>
+<div class="legend">Меньше <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> Больше</div>`);
+const years = [...new Set(runs.map(r=>r.date.getFullYear()))].sort((a,b)=>b-a);
+$('#hmseg').innerHTML = `<button class="on" data-y="last">Год</button>` + years.map(y=>`<button data-y="${y}">${y}</button>`).join('');
+function drawHeat(mode){
+  let start, end;
+  if(mode==='last'){ end = addDays(thisMon,6); start = addDays(thisMon,-52*7); }
+  else { const y=+mode; start = monday(new Date(y,0,1)); end = addDays(monday(new Date(y,11,31)),6); }
+  const lvl = k => k<=0?0:k<5?1:k<8?2:k<12?3:4; const col = ['var(--h0)','var(--h1)','var(--h2)','var(--h3)','var(--h4)'];
+  const C=13, G=3, L=30, T=18; const nW = Math.round((end-start)/864e5/7)+1;
+  const W = L + nW*(C+G), H = T + 7*(C+G);
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, style:`min-width:${W}px`});
+  ['Пн','','Ср','','Пт','',''].forEach((t,i)=>{ if(t){ const x=svgEl('text',{x:0,y:T+i*(C+G)+C-2}); x.textContent=t; svg.appendChild(x);} });
+  let n=0, totalKm=0, lastM=-1;
+  for(let w=0; w<nW; w++){
+    const mon = addDays(start, w*7);
+    const m = addDays(mon,6).getMonth(); if(m!==lastM && addDays(mon,6).getDate()<=7){ const t=svgEl('text',{x:L+w*(C+G),y:11}); t.textContent=MONTHS[m]; svg.appendChild(t); } lastM = m;
+    for(let d=0; d<7; d++){
+      const day = addDays(mon,d); if(day>today) continue;
+      if(mode!=='last' && day.getFullYear()!==+mode) continue;
+      const x = byDay.get(key(day)); if(x){ n+=x.n; totalKm+=x.km; }
+      const r = svgEl('rect',{x:L+w*(C+G), y:T+d*(C+G), width:C, height:C, rx:3, fill: col[lvl(x?x.km:0)]});
+      r.addEventListener('mousemove', ev=>showTip(x?`<b>${f1(x.km)} км</b> · ${x.n>1?x.n+' пробежки':pace(x.t/x.km)+'/км'}<br><span class="m">${dShort(day)} ${day.getFullYear()}, ${DOW[d].toLowerCase()}</span>`:`<span class="m">Нет пробежек · ${dShort(day)} ${day.getFullYear()}</span>`, ev));
+      r.addEventListener('mouseleave', hideTip);
+      svg.appendChild(r);
+    }
+  }
+  $('#hm').innerHTML=''; $('#hm').appendChild(svg);
+  $('#hmTitle').textContent = `${n} ${plural(n,'пробежка','пробежки','пробежек')} · ${f0(totalKm)} км ${mode==='last'?'за последний год':'в '+mode+' году'}`;
+  $('#hm').scrollLeft = 1e5;
+}
+drawHeat('last');
+$('#hmseg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)); drawHeat(b.dataset.y); });
+
+// ---------- Calendar ----------
+let calY = today.getFullYear(), calM = today.getMonth();
+const calCard = card('c5', `<div class="row"><h2 id="calTitle"></h2><div class="calnav"><button id="calPrev">‹</button><button id="calNext">›</button></div></div><div class="stats3" id="calStats"></div><div class="cal" id="cal"></div>`);
+function drawCal(){
+  $('#calTitle').textContent = `${MONTHS_FULL[calM]} ${calY}`;
+  const m = monthAgg(calY, calM);
+  $('#calStats').innerHTML = `<div><span>Пробежек</span><b>${m.n} / ${GOAL_MONTH}</b></div><div><span>Километры</span><b>${f1(m.km)}</b></div><div><span>Время</span><b>${dur(m.t)}</b></div>`;
+  const firstDay = new Date(calY, calM, 1); let mon = monday(firstDay);
+  let html = DOW.map(d=>`<div class="dow">${d}</div>`).join('') + '<div class="dow">🔥</div>';
+  const lastDay = new Date(calY, calM+1, 0);
+  while(mon <= lastDay){
+    const w = weekAgg(mon);
+    for(let i=0;i<7;i++){ const d=addDays(mon,i); const k=key(d); const x=byDay.get(k); const out=d.getMonth()!==calM;
+      let cls='day'; if(out) cls+=' out'; else if(x) cls+=' run'; else if(d<today) cls+=' past'; else cls+=' future'; if(+d===+today) cls+=' today';
+      html += `<div><div class="${cls}" ${x?`data-k="${k}"`:''}>${x&&!out?'<svg viewBox="0 0 24 24" width="20" height="20" style="width:20px"><path fill="#111" d="M3 15.5c0-1 .6-1.6 1.4-1.8l3.2-.7 2-4.8c.3-.7 1-1 1.7-.8l1.4.5c.5.2.8.7.7 1.2l-.2 1 1.6 1.4 3.5.9c1.6.4 2.7 1.8 2.7 3.4V17c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1v-1.5Z"/></svg>':d.getDate()}</div></div>`; }
+    const inStreak = w.n>0; const goal = w.n>=GOAL_WEEK;
+    html += `<div><div class="wk ${inStreak?'ok':''}" title="${w.n} за неделю">${inStreak?(goal?'★':'✓'):''}</div></div>`;
+    mon = addDays(mon,7);
+  }
+  $('#cal').innerHTML = html;
+  $('#cal').querySelectorAll('[data-k]').forEach(el=>{ const x=byDay.get(el.dataset.k); el.addEventListener('mousemove',ev=>showTip(x.runs.map(r=>`<b>${f2(r.km)} км</b> · ${pace(r.pace)}/км · ${clock(r.t)}<br><span class="m">${r.activityName||''}</span>`).join('<br>'),ev)); el.addEventListener('mouseleave',hideTip); });
+}
+drawCal();
+$('#calPrev').onclick = ()=>{ calM--; if(calM<0){calM=11;calY--;} drawCal(); };
+$('#calNext').onclick = ()=>{ calM++; if(calM>11){calM=0;calY++;} drawCal(); };
+
+// ---------- Attendance (NRC-like) ----------
+const last16 = weeks.slice(-17, -1); // last 16 full weeks
+const qual = last16.filter(w=>w.n>=1).length, qual3 = last16.filter(w=>w.n>=GOAL_WEEK).length;
+const attCard = card('c7', `<div class="row"><div><h2>Посещаемость</h2><div class="sub">цель ${GOAL_WEEK} тренировки в неделю · дни клуба Вт / Чт / Сб</div></div><div class="seg" id="attseg"><button class="on" data-v="w">Недели</button><button data-v="m">Месяцы</button></div></div>
+<div class="card" style="background:var(--card2);border:none;padding:14px 16px;margin-bottom:12px">
+  <div class="goalhead"><span>Недели с ${GOAL_WEEK}+ тренировками</span><b>${qual3} / 16</b></div><div class="bar"><i style="width:${qual3/16*100}%"></i></div>
+  <div class="sub">последние 16 полных недель · недель хотя бы с 1 тренировкой: ${qual} / 16</div>
+</div><div id="att" class="att"></div>`);
+function drawAtt(v){
+  const el = $('#att');
+  if(v==='w'){
+    el.innerHTML = weeks.slice(-26).reverse().map((w,idx)=>{
+      const cur = idx===0; const end = addDays(w.mon,6);
+      const club = CLUB_DAYS.map(i=>`<span class="${w.days.has(i)?'yes':'no'}">${DOW[i]} ${w.days.has(i)?'✓':'✕'}</span>`).join('');
+      const extra = [...w.days].filter(i=>!CLUB_DAYS.includes(i)).map(i=>`<span class="extra">+${DOW[i]}</span>`).join('');
+      return `<div class="wkrow ${w.n===0&&!cur?'zero':''} ${cur?'cur':''}"><div><div class="d">${range(w.mon,end)}${cur?' <span class="m">· эта неделя</span>':''}</div><div class="days">${club}${extra}</div></div><div style="text-align:right"><div class="cnt">${w.n}/${GOAL_WEEK}</div><div class="sub">${f1(w.km)} км</div></div></div>`;
+    }).join('');
+  } else {
+    const rows=[]; for(let i=0;i<12;i++){ const d=new Date(today.getFullYear(), today.getMonth()-i, 1); rows.push(monthAgg(d.getFullYear(), d.getMonth())); }
+    el.innerHTML = rows.map((m,i)=>`<div class="wkrow ${m.n===0&&i?'zero':''} ${i===0?'cur':''}"><div style="flex:1"><div class="d">${MONTHS_FULL[m.mo]} ${m.y}${i===0?' <span class="m">· этот месяц</span>':''}</div><div class="bar" style="margin:8px 0 0;height:8px"><i style="width:${Math.min(100,m.n/GOAL_MONTH*100)}%"></i></div></div><div style="text-align:right;min-width:70px"><div class="cnt">${m.n}/${GOAL_MONTH}</div><div class="sub">${f1(m.km)} км</div></div></div>`).join('');
+  }
+}
+drawAtt('w');
+$('#attseg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)); drawAtt(b.dataset.v); });
+
+// ---------- Monthly volume bars ----------
+const mvCard = card('c5', `<h2>Объём по месяцам</h2><div class="sub">км за месяц, последние 12 месяцев</div><div id="mv" style="margin-top:14px"></div>
+<h2 style="margin-top:22px">По дням недели</h2><div class="sub">сколько пробежек приходится на каждый день</div><div id="dow" style="margin-top:12px"></div>`);
+function barChart(el, items, {fmt, tipFn, H=200, color='#ff6a1f'}){
+  const W=Math.max(280, el.clientWidth||520), padB=22, padT=18; const max=Math.max(1,...items.map(i=>i.v)); const bw=(W)/items.length; const gap=Math.max(4,bw*.28);
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`}); el.innerHTML=''; el.appendChild(svg);
+  svg.appendChild(svgEl('line',{x1:0,x2:W,y1:H-padB,y2:H-padB,stroke:'#2a2a2e'}));
+  items.forEach((it,i)=>{ const h=(H-padB-padT)*it.v/max; const x=i*bw+gap/2, w=bw-gap, y=H-padB-h;
+    const p = svgEl('path',{d: h>0?`M${x},${H-padB}V${y+Math.min(4,h)}q0,-4 4,-4h${w-8}q4,0 4,4V${H-padB}Z`:'', fill: it.hi?color:'#5a3a2a'}); svg.appendChild(p);
+    const t=svgEl('text',{x:x+w/2,y:H-6,'text-anchor':'middle'}); t.textContent=it.label; svg.appendChild(t);
+    if(it.showVal){ const v=svgEl('text',{x:x+w/2,y:y-5,'text-anchor':'middle',style:'fill:#f2f2f3;font-weight:600'}); v.textContent=fmt(it.v); svg.appendChild(v); }
+    const hit=svgEl('rect',{x:i*bw,y:0,width:bw,height:H,fill:'transparent'}); hit.addEventListener('mousemove',ev=>showTip(tipFn(it),ev)); hit.addEventListener('mouseleave',hideTip); svg.appendChild(hit);
+  });
+}
+{ const items=[]; for(let i=11;i>=0;i--){ const d=new Date(today.getFullYear(), today.getMonth()-i, 1); const m=monthAgg(d.getFullYear(), d.getMonth()); items.push({...m, v:m.km, label:MONTHS[m.mo], hi:true}); }
+  const mx = Math.max(...items.map(i=>i.v)); items.forEach((it,i)=>{ it.showVal = it.v===mx || i===items.length-1; });
+  barChart($('#mv'), items, {fmt:v=>f0(v), tipFn:it=>`<div class="m">${MONTHS_FULL[it.mo]} ${it.y}</div><b>${f1(it.km)} км</b> · ${it.n} ${plural(it.n,'пробежка','пробежки','пробежек')}<br><span class="m">${dur(it.t)}${it.n?` · ср. ${f1(it.km/it.n)} км`:''}</span>`}); }
+{ const cnt=[0,0,0,0,0,0,0], kms=[0,0,0,0,0,0,0]; runs.forEach(r=>{ cnt[dowMon(r.date)]++; kms[dowMon(r.date)]+=r.km; }); const mx=Math.max(...cnt);
+  barChart($('#dow'), cnt.map((v,i)=>({v,label:DOW[i],hi:true,showVal:true,i})), {H:150, fmt:v=>v, color:'#c6f432', tipFn:it=>`<b>${DOW[it.i]}</b>: ${it.v} ${plural(it.v,'пробежка','пробежки','пробежек')}<br><span class="m">${f0(kms[it.i])} км</span>`}); }
+
+// ---------- Pace trend ----------
+const ptCard = card('c7', `<div class="row"><div><h2>Динамика темпа</h2><div class="sub">каждая точка — пробежка, линия — среднее по 10 пробежкам · выше = быстрее</div></div><div class="seg" id="ptseg"><button data-d="90">3 мес</button><button class="on" data-d="365">Год</button><button data-d="0">Всё</button></div></div><div id="pt"></div>`);
+function drawPace(days){
+  const from = days? addDays(today,-days) : first; const rs = runs.filter(r=>r.date>=from && r.km>=1 && r.pace>150 && r.pace<900);
+  const el=$('#pt'); el.innerHTML=''; if(rs.length<2){ el.innerHTML='<div class="empty">Мало данных</div>'; return; }
+  const W=Math.max(300, el.clientWidth||760),H=260,padL=8,padR=52,padT=12,padB=26; const ps=rs.map(r=>r.pace).sort((a,b)=>a-b);
+  const lo=Math.floor((ps[Math.floor(ps.length*.02)]-15)/30)*30, hi=Math.ceil((ps[Math.ceil(ps.length*.98)-1]+15)/30)*30;
+  const t0=+from, t1=+today+864e5; const X=d=>padL+(W-padL-padR)*(d-t0)/(t1-t0); const Y=p=>padT+(H-padT-padB)*(Math.min(hi,Math.max(lo,p))-lo)/(hi-lo);
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`}); el.appendChild(svg);
+  for(let p=lo;p<=hi;p+=30){ svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:Y(p),y2:Y(p),stroke:'#2a2a2e'})); const t=svgEl('text',{x:W-padR+8,y:Y(p)+4}); t.textContent=pace(p); svg.appendChild(t); }
+  let lm=-1; for(let d=new Date(from.getFullYear(),from.getMonth()+1,1); d<=today; d=new Date(d.getFullYear(),d.getMonth()+1,1)){ const span=(t1-t0)/864e5; if(span>400 && d.getMonth()%3) continue; const t=svgEl('text',{x:X(+d),y:H-6,'text-anchor':'middle'}); t.textContent=MONTHS[d.getMonth()]+(d.getMonth()===0?' '+String(d.getFullYear()).slice(2):''); svg.appendChild(t); }
+  const maxKm=Math.max(...rs.map(r=>r.km));
+  rs.forEach(r=>{ const c=svgEl('circle',{cx:X(+r.date),cy:Y(r.pace),r:3+5*r.km/maxKm,fill:'rgba(255,106,31,.35)',stroke:'#161618','stroke-width':1.5}); c.addEventListener('mousemove',ev=>showTip(`<b>${pace(r.pace)}/км</b> · ${f2(r.km)} км<br><span class="m">${dShort(r.date)} ${r.date.getFullYear()}${r.averageHR?' · пульс '+Math.round(r.averageHR):''}</span>`,ev)); c.addEventListener('mouseleave',hideTip); svg.appendChild(c); });
+  const N=10; const avg=rs.map((r,i)=>{ const sl=rs.slice(Math.max(0,i-N+1),i+1); const t=sl.reduce((a,x)=>a+x.t,0), k=sl.reduce((a,x)=>a+x.km,0); return [X(+r.date),Y(t/k)]; });
+  svg.appendChild(svgEl('path',{d:avg.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(''),fill:'none',stroke:'#ff6a1f','stroke-width':2.5,'stroke-linejoin':'round'}));
+}
+drawPace(365);
+$('#ptseg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)); drawPace(+b.dataset.d); });
+
+// ---------- Records ----------
+const longest = runs.reduce((a,r)=>r.km>a.km?r:a);
+const best = (min, max=1e9) => { const c=runs.filter(r=>r.km>=min&&r.km<max&&r.pace>150); return c.length? c.reduce((a,r)=>r.pace<a.pace?r:a):null; };
+const split = k => { const c=runs.filter(r=>r[k]); return c.length? c.reduce((a,r)=>r[k]<a[k]?r:a):null; };
+const bigWeek = weeks.reduce((a,w)=>w.km>a.km?w:a);
+let bigMonth={km:0}; { const seen=new Set(); runs.forEach(r=>{ const k=r.date.getFullYear()*12+r.date.getMonth(); if(seen.has(k)) return; seen.add(k); const m=monthAgg(r.date.getFullYear(), r.date.getMonth()); if(m.km>bigMonth.km) bigMonth=m; }); }
+const longRuns = runs.filter(r=>r.km>=15).length;
+const avgKm = allKm/runs.length, avgPace = runs.reduce((a,r)=>a+r.t,0)/allKm;
+const hrRuns = runs.filter(r=>r.averageHR); const avgHR = hrRuns.length? hrRuns.reduce((a,r)=>a+r.averageHR,0)/hrRuns.length : 0;
+const vo2 = [...runs].reverse().find(r=>r.vO2MaxValue);
+const recs = [
+  ['Самая длинная', `${f2(longest.km)} км`, `${dShort(longest.date)} ${longest.date.getFullYear()}`],
+  ...[['fastestSplit_1000','Лучший 1 км'],['fastestSplit_5000','Лучшие 5 км'],['fastestSplit_10000','Лучшие 10 км'],['fastestSplit_21098','Лучший полумарафон'],['fastestSplit_42195','Лучший марафон']].map(([k,l])=>{ const r=split(k); return r?[l, clock(r[k]), `${dShort(r.date)} ${r.date.getFullYear()}`]:null; }).filter(Boolean),
+  ...(()=>{ const b=best(5); return b?[['Лучший ср. темп (5+ км)', pace(b.pace)+'/км', `${f1(b.km)} км · ${dShort(b.date)} ${b.date.getFullYear()}`]]:[]; })(),
+  ['Лучшая неделя', `${f1(bigWeek.km)} км`, range(bigWeek.mon, addDays(bigWeek.mon,6))+' '+bigWeek.mon.getFullYear()],
+  ['Лучший месяц', `${f0(bigMonth.km)} км`, bigMonth.mo!=null?`${MONTHS_FULL[bigMonth.mo]} ${bigMonth.y}`:''],
+  ['Длинных (15+ км)', `${longRuns}`, 'за всё время'],
+  ['Средняя пробежка', `${f1(avgKm)} км`, `темп ${pace(avgPace)}/км`],
+  ...(avgHR?[['Средний пульс', `${Math.round(avgHR)}`, 'уд/мин']]:[]),
+  ...(vo2?[['VO₂max', `${vo2.vO2MaxValue}`, `на ${dShort(vo2.date)}`]]:[]),
+];
+card('c12', `<h2>Рекорды и средние</h2><div class="sub" style="margin-bottom:12px">по всем пробежкам</div><div class="recs">${recs.map(([a,b,c])=>`<div class="rec"><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>`);
+
+// ---------- Recent runs ----------
+const recent = runs.slice(-25).reverse();
+card('c12', `<h2>Последние пробежки</h2><div class="tbl" style="margin-top:10px"><table><thead><tr><th>Дата</th><th>Название</th><th>Км</th><th>Время</th><th>Темп</th><th>Пульс</th><th>Набор</th><th>Каденс</th></tr></thead><tbody>
+${recent.map(r=>`<tr><td>${dShort(r.date)} ${r.date.getFullYear()!==today.getFullYear()?r.date.getFullYear():''}<span class="sub"> · ${DOW[dowMon(r.date)].toLowerCase()}</span></td><td>${(r.activityName||'').replace(/[<>&]/g,'')}</td><td>${f2(r.km)}</td><td>${clock(r.t)}</td><td>${pace(r.pace)}</td><td>${r.averageHR?Math.round(r.averageHR):'—'}</td><td>${r.elevationGain!=null?f0(r.elevationGain)+' м':'—'}</td><td>${r.averageRunningCadenceInStepsPerMinute?Math.round(r.averageRunningCadenceInStepsPerMinute):'—'}</td></tr>`).join('')}
+</tbody></table></div>`);
+
+document.addEventListener('scroll', hideTip, {passive:true});
+let rw=innerWidth; addEventListener('resize',()=>{ if(Math.abs(innerWidth-rw)>40){ rw=innerWidth; location.reload(); } });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
