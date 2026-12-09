@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/**"]
+    paths: ["site/**", "scripts/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -29,11 +29,19 @@ jobs:
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
         run: python scripts/fetch_garmin.py
+      - name: Fetch health data (sleep, HRV, steps, stress, Body Battery)
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          HEALTH_PUBLIC: ${{ vars.HEALTH_PUBLIC }}
+        run: |
+          pip install -q cryptography
+          python scripts/fetch_health.py
       - name: Commit data if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/runs.json
+          git add -A site/data
           git diff --cached --quiet || git commit -m "Update runs data"
           git push
       - uses: actions/upload-pages-artifact@v3

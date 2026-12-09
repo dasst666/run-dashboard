@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Здоровье</title>
+<meta name="theme-color" content="#0b0b0c">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мой бег">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{ --sleep:#a99bff; --sleep2:#6c5ce7; --sleep3:#d6d0ff; --green:#2fd27a; --yellow:#f5c242; --red:#ff5a5f; --blue:#3b8cff; --help:#3b8cff; --hurt:#ff8a3d; }
+.daybar{display:flex;align-items:center;gap:10px}
+.daynav{display:flex;gap:6px}
+.daynav button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:16px}
+.daynav button[disabled]{opacity:.3;cursor:default}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.ring{position:relative;max-width:190px;margin:0 auto;width:100%}
+.ring svg{width:100%}
+.ring .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ring .v b{font-size:clamp(24px,6vw,40px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring .v b small{font-size:.5em;font-weight:700}
+.ring .v span{color:var(--muted);font-size:12px;margin-top:-2px}
+.ringlbl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.zone{display:flex;gap:10px;align-items:flex-start;flex-direction:column}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#111}
+.chip.g{background:var(--green)}.chip.y{background:var(--yellow)}.chip.r{background:var(--red)}.chip.n{background:#3a3a3f;color:var(--text)}
+.zone p{margin:0;font-size:17px;line-height:1.45}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.metric{background:var(--card2);border-radius:16px;padding:14px;min-height:130px;display:flex;flex-direction:column}
+.metric .t{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.metric .n{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.metric .n small{font-size:14px;color:var(--muted);font-weight:500;margin-left:3px}
+.metric .s{font-size:12px;margin-top:2px}
+.metric svg{margin-top:auto;height:34px}
+.ok{color:var(--green)} .lo{color:var(--hurt)} .hi{color:var(--hurt)} .mut{color:var(--muted)}
+.factors .f{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--grid)}
+.factors .f:last-child{border:none}
+.factors .f b{display:block;font-size:15px}
+.factors .f span{color:var(--muted);font-size:12px}
+.factors .track{position:relative;height:8px;background:#26262a;border-radius:999px}
+.factors .track i{position:absolute;top:0;bottom:0;border-radius:999px}
+.factors .track:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:#55555c}
+.factors .val{text-align:right;font-variant-numeric:tabular-nums}
+.stages{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px;margin:12px 0 14px}
+.stages i{display:block;height:100%}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.sgrid div{display:flex;gap:10px;align-items:stretch}
+.sgrid em{width:5px;border-radius:3px;flex:none}
+.sgrid span{color:var(--muted);font-size:13px;display:block}
+.sgrid b{font-size:22px;font-variant-numeric:tabular-nums}
+.sleephead{display:flex;gap:18px;align-items:center}
+.sleephead .ring{max-width:130px;flex:none}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.minis div{background:var(--card2);border-radius:14px;padding:10px 12px}
+.minis span{display:block;color:var(--muted);font-size:12px}
+.minis b{font-size:20px;font-variant-numeric:tabular-nums}
+.pbar{height:10px;border-radius:999px;background:#2a2a2e;overflow:hidden;margin:8px 0 4px}
+.pbar i{display:block;height:100%;border-radius:999px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.act{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:10px 12px}
+.act .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.act .x{flex:1;min-width:0}
+.act .x b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .x span{color:var(--muted);font-size:13px}
+.act .r{font-weight:800;font-variant-numeric:tabular-nums}
+.insights li{margin:0 0 10px;line-height:1.45}
+.insights{padding-left:18px;margin:6px 0 0}
+.lock{max-width:380px;margin:60px auto;text-align:center}
+.lock input{all:unset;box-sizing:border-box;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px;margin:14px 0 10px;text-align:left}
+.lock button{all:unset;cursor:pointer;width:100%;box-sizing:border-box;background:var(--text);color:#111;border-radius:14px;padding:13px;font-weight:700}
+.lock label{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin-top:12px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.trend-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.trend-h span{color:var(--muted);font-size:13px}
+.trend-h span b{color:var(--text);font-size:18px}
+.lg{display:flex;gap:12px;color:var(--muted);font-size:12px;margin-top:6px;flex-wrap:wrap}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs"><a href="./">Бег</a><a href="health.html" class="on">Здоровье</a></nav>
+  <header>
+    <div class="daybar"><h1 id="dayTitle">Здоровье</h1><div class="daynav"><button id="prevDay">‹</button><button id="nextDay">›</button></div></div>
+    <div class="sub" id="updated"></div>
+  </header>
+  <div id="app" class="grid"><div class="card c12 empty">Загружаю…</div></div>
+  <footer>Данные: Garmin Connect · «Готовность» и «Что повлияло» считаются на сайте из HRV, сна, пульса покоя и Body Battery, это не медицинская оценка</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(async function(){
+const $ = (s, el=document) => el.querySelector(s);
+const app = $('#app');
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const WD = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WDS = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const pad = n => String(n).padStart(2,'0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const addD = (k,n) => { const d = parse(k); d.setDate(d.getDate()+n); return key(d); };
+const hm = s => { if(s==null) return '—'; s=Math.round(s/60); return `${Math.floor(s/60)}:${pad(s%60)}`; };
+const clk = ms => { if(!ms) return '—'; const d = new Date(ms); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const f0 = x => x==null?'—':Math.round(x).toLocaleString('ru-RU');
+const f1 = x => x==null?'—':(+x).toLocaleString('ru-RU',{maximumFractionDigits:1,minimumFractionDigits:1});
+const clamp = (x,a=0,b=100) => Math.max(a,Math.min(b,x));
+const mean = a => { a=a.filter(v=>v!=null&&isFinite(v)); return a.length? a.reduce((s,v)=>s+v,0)/a.length : null; };
+const sd = a => { a=a.filter(v=>v!=null); const m=mean(a); return a.length>1? Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)) : null; };
+const svgEl = (tag, attrs={}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const tip = $('#tip');
+const showTip = (h, ev) => { tip.innerHTML=h; tip.style.opacity=1; const p=ev.touches?ev.touches[0]:ev; const w=tip.offsetWidth,hh=tip.offsetHeight; let x=p.clientX+14,y=p.clientY-hh-12; if(x+w>innerWidth-8)x=p.clientX-w-14; if(y<8)y=p.clientY+16; tip.style.left=x+'px'; tip.style.top=y+'px'; };
+const hideTip = () => tip.style.opacity=0;
+document.addEventListener('scroll', hideTip, {passive:true});
+
+// ---------------------------------------------------------------- load + decrypt
+const b64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function decrypt(env, pass){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(env.salt), iterations:env.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(env.iv)}, k, b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let data;
+const enc = await fetch('data/health.enc.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+if(enc){
+  const saved = localStorage.getItem('dash_pw');
+  if(saved){ try{ data = await decrypt(enc, saved); }catch(e){ localStorage.removeItem('dash_pw'); } }
+  if(!data) data = await new Promise(resolve => {
+    app.innerHTML = `<div class="c12 lock"><h2>Данные здоровья закрыты</h2><div class="sub">Введи пароль из секрета DASHBOARD_PASSWORD</div>
+      <form id="pf"><input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" autofocus><button>Открыть</button>
+      <label><input type="checkbox" id="rem" checked style="all:revert"> Запомнить на этом устройстве</label><div class="err" id="perr"></div></form></div>`;
+    $('#pf').onsubmit = async e => { e.preventDefault(); $('#perr').textContent='Проверяю…';
+      try{ const d = await decrypt(enc, $('#pw').value); if($('#rem').checked) localStorage.setItem('dash_pw', $('#pw').value); resolve(d); }
+      catch(_){ $('#perr').textContent='Неверный пароль'; } };
+  });
+} else {
+  data = await fetch('data/health.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+}
+if(!data){ app.innerHTML = '<div class="card c12 empty">Данных здоровья пока нет. Добавь секрет DASHBOARD_PASSWORD и запусти workflow «Update runs».</div>'; return; }
+
+const D = data.days; const keys = Object.keys(D).sort();
+$('#updated').textContent = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const get = (k, f) => D[k] ? D[k][f] : undefined;
+const series = (f, end, n) => { const out=[]; for(let i=n-1;i>=0;i--){ const k=addD(end,-i); out.push({k, v: get(k,f) ?? null}); } return out; };
+const window_ = (f, end, n, skipEnd=true) => series(f, skipEnd?addD(end,-1):end, n).map(p=>p.v);
+
+// ---------------------------------------------------------------- scores
+function readiness(k){
+  const x = D[k]; if(!x) return null;
+  const parts = [];
+  if(x.hrv!=null){
+    let lo = x.hrv_lo, hi = x.hrv_hi;
+    if(lo==null||hi==null){ const w = window_('hrv',k,28); const m=mean(w), s=sd(w); if(m!=null&&s!=null){ lo=m-s; hi=m+s; } }
+    if(lo!=null&&hi!=null&&hi>lo){ const mid=(lo+hi)/2; parts.push({id:'hrv', name:'HRV', w:.40, score:clamp(60+40*(x.hrv-mid)/((hi-lo)/2)), val:`${f0(x.hrv)} мс`, norm:`${f0(lo)}–${f0(hi)}`}); }
+  }
+  if(x.sl_score!=null) parts.push({id:'sleep', name:'Сон', w:.30, score:x.sl_score, val:`${f0(x.sl_score)}`, norm:'оценка Garmin'});
+  if(x.rhr!=null){ const base = mean(window_('rhr',k,30)); if(base!=null) parts.push({id:'rhr', name:'Пульс покоя', w:.15, score:clamp(70-10*(x.rhr-base)), val:`${f0(x.rhr)} уд/мин`, norm:`норма ${f0(base)}`}); }
+  const bb = x.bb_max ?? x.bb_hi; if(bb!=null) parts.push({id:'bb', name:'Body Battery', w:.15, score:bb, val:`${f0(bb)}`, norm:'максимум утром'});
+  if(!parts.length) return null;
+  const W = parts.reduce((s,p)=>s+p.w,0);
+  parts.forEach(p=>p.weight=p.w/W);
+  return {score: Math.round(parts.reduce((s,p)=>s+p.score*p.w,0)/W), parts};
+}
+const zone = s => s==null?'n': s>=67?'g': s>=34?'y':'r';
+const zoneName = {g:'Зелёная зона', y:'Жёлтая зона', r:'Красная зона', n:'Нет данных'};
+const zoneColor = {g:'var(--green)', y:'var(--yellow)', r:'var(--red)', n:'#555'};
+const load7 = k => { let s=0; for(let i=0;i<7;i++) s+=get(addD(k,-i),'load')||0; return s; };
+const load28 = k => { let s=0; for(let i=0;i<28;i++) s+=get(addD(k,-i),'load')||0; return s/4; };
+
+// ---------------------------------------------------------------- widgets
+function ring(value, max, color, label, sub, size=180){
+  const r=78, c=2*Math.PI*r, frac=value==null?0:clamp(value/max,0,1);
+  return `<div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="${r}" fill="none" stroke="#26262a" stroke-width="12"/>
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*frac} ${c}" transform="rotate(-90 90 90)" style="filter:drop-shadow(0 0 8px ${color}55)"/></svg>
+    <div class="v"><b>${label}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
+}
+function spark(vals, color, band){
+  const W=160,H=34; const v=vals.map(p=>p.v); const ok=v.filter(x=>x!=null); if(ok.length<2) return '<svg></svg>';
+  let lo=Math.min(...ok), hi=Math.max(...ok); if(band){lo=Math.min(lo,band[0]);hi=Math.max(hi,band[1]);} if(hi===lo){hi+=1;lo-=1;}
+  const X=i=>i*W/(v.length-1), Y=x=>H-3-(H-6)*(x-lo)/(hi-lo);
+  let d='', pen=false; v.forEach((x,i)=>{ if(x==null){pen=false;return;} d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(x).toFixed(1); pen=true; });
+  const bandRect = band? `<rect x="0" width="${W}" y="${Y(band[1])}" height="${Math.max(1,Y(band[0])-Y(band[1]))}" fill="${color}" opacity=".12" rx="3"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bandRect}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function metric(t, n, unit, statusHtml, sparkHtml){ return `<div class="metric"><div class="t">${t}</div><div class="n">${n}${unit?`<small>${unit}</small>`:''}</div><div class="s">${statusHtml||''}</div>${sparkHtml||''}</div>`; }
+function rangeStatus(v, lo, hi, unitWord=''){ if(v==null) return '<span class="mut">нет данных</span>'; if(lo==null||hi==null) return '<span class="mut">собираю норму</span>';
+  if(v<lo) return `<span class="lo">ниже нормы ${f0(lo)}–${f0(hi)}</span>`; if(v>hi) return `<span class="hi">выше нормы ${f0(lo)}–${f0(hi)}</span>`; return `<span class="ok">в норме ${f0(lo)}–${f0(hi)}</span>`; }
+
+function bars(el, pts, {color, colorFn, goal, goalLabel, fmt=v=>f0(v), tipFn, H=170, lo=0}){
+  const W=Math.max(280, el.clientWidth||600), padB=20, padT=10, padR=goal!=null?4:4;
+  const vals=pts.map(p=>p.v).filter(v=>v!=null); const max=Math.max(goal||0, ...vals, 1)*1.08;
+  const bw=W/pts.length, gap=Math.max(1.5, bw*.22);
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`}); el.innerHTML=''; el.appendChild(svg);
+  const Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(max-lo));
+  if(goal!=null){ svg.appendChild(svgEl('line',{x1:0,x2:W,y1:Y(goal),y2:Y(goal),stroke:'#8a8a92','stroke-dasharray':'3 4','stroke-width':1})); }
+  const step = Math.ceil(pts.length/8);
+  pts.forEach((p,i)=>{ const x=i*bw+gap/2, w=Math.max(1,bw-gap);
+    if(p.v!=null){ const y=Y(p.v), h=Math.max(2,H-padB-y); const r=Math.min(4,w/2,h);
+      svg.appendChild(svgEl('path',{d:`M${x},${H-padB}V${H-padB-h+r}q0,-${r} ${r},-${r}h${w-2*r}q${r},0 ${r},${r}V${H-padB}Z`, fill: colorFn?colorFn(p):color})); }
+    if(i%step===0 || (i===pts.length-1 && (pts.length-1)%step>=step*0.6)){ const d=parse(p.k); const t=svgEl('text',{x:x+w/2,y:H-5,'text-anchor':'middle'}); t.textContent = pts.length<=8? WDS[d.getDay()] : `${d.getDate()} ${MS[d.getMonth()]}`; svg.appendChild(t); }
+    const hit=svgEl('rect',{x:i*bw,y:0,width:bw,height:H,fill:'transparent'}); hit.addEventListener('mousemove',ev=>showTip(tipFn?tipFn(p):`<b>${p.v==null?'—':fmt(p.v)}</b><br><span class="m">${parse(p.k).getDate()} ${MONTHS_GEN[parse(p.k).getMonth()]}</span>`,ev)); hit.addEventListener('mouseleave',hideTip); svg.appendChild(hit);
+  });
+}
+function line(el, pts, {color, band, fmt=v=>f0(v), H=150}){
+  const W=Math.max(280, el.clientWidth||600), padB=20, padT=8, padR=34;
+  const v=pts.map(p=>p.v).filter(x=>x!=null); if(v.length<2){ el.innerHTML='<div class="empty" style="padding:20px">Мало данных</div>'; return; }
+  let lo=Math.min(...v), hi=Math.max(...v); pts.forEach(p=>{ if(band&&p.band){ lo=Math.min(lo,p.band[0]); hi=Math.max(hi,p.band[1]); } }); const pd=(hi-lo)*.15||2; lo-=pd; hi+=pd;
+  const X=i=>i*(W-padR)/(pts.length-1), Y=x=>padT+(H-padT-padB)*(1-(x-lo)/(hi-lo));
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`}); el.innerHTML=''; el.appendChild(svg);
+  [lo+pd, (lo+hi)/2, hi-pd].forEach(g=>{ svg.appendChild(svgEl('line',{x1:0,x2:W-padR,y1:Y(g),y2:Y(g),stroke:'#2a2a2e'})); const t=svgEl('text',{x:W-padR+6,y:Y(g)+4}); t.textContent=f0(g); svg.appendChild(t); });
+  if(band){ let top='',bot=''; pts.forEach((p,i)=>{ if(p.band){ top+=(top?'L':'M')+X(i)+','+Y(p.band[1]); bot='L'+X(i)+','+Y(p.band[0])+bot; } }); if(top) svg.appendChild(svgEl('path',{d:top+bot.replace(/^L/,'L')+'Z',fill:color,opacity:.13})); }
+  let d='',pen=false; pts.forEach((p,i)=>{ if(p.v==null){pen=false;return;} d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(p.v).toFixed(1); pen=true; });
+  svg.appendChild(svgEl('path',{d,fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round'}));
+  const step=Math.ceil(pts.length/6); pts.forEach((p,i)=>{ if(i%step===0){ const dd=parse(p.k); const t=svgEl('text',{x:X(i),y:H-5,'text-anchor':i?'middle':'start'}); t.textContent=`${dd.getDate()} ${MS[dd.getMonth()]}`; svg.appendChild(t);} });
+  const dot=svgEl('circle',{r:5,fill:color,stroke:'#161618','stroke-width':2,opacity:0}); svg.appendChild(dot);
+  const hit=svgEl('rect',{x:0,y:0,width:W,height:H,fill:'transparent'}); svg.appendChild(hit);
+  const on=ev=>{ const pt=ev.touches?ev.touches[0]:ev; const r=svg.getBoundingClientRect(); let i=Math.round(((pt.clientX-r.left)*W/r.width)/((W-padR)/(pts.length-1))); i=clamp(i,0,pts.length-1); const p=pts[i]; if(p.v==null){hideTip();return;} dot.setAttribute('cx',X(i)); dot.setAttribute('cy',Y(p.v)); dot.setAttribute('opacity',1); const dd=parse(p.k); showTip(`<b>${fmt(p.v)}</b>${p.band?` <span class="m">норма ${f0(p.band[0])}–${f0(p.band[1])}</span>`:''}<br><span class="m">${dd.getDate()} ${MONTHS_GEN[dd.getMonth()]}</span>`,ev); };
+  hit.addEventListener('mousemove',on); hit.addEventListener('touchstart',on,{passive:true}); hit.addEventListener('touchmove',on,{passive:true}); hit.addEventListener('mouseleave',()=>{hideTip();dot.setAttribute('opacity',0);});
+}
+
+// ---------------------------------------------------------------- render
+let cur = keys[keys.length-1];
+// if today has no sleep yet, start on the latest day that does
+for(let i=keys.length-1;i>=Math.max(0,keys.length-3);i--){ if(D[keys[i]].sl || D[keys[i]].hrv){ cur = keys[i]; break; } }
+cur = keys[keys.length-1] && (D[keys[keys.length-1]].sl||D[keys[keys.length-1]].steps) ? keys[keys.length-1] : cur;
+let trendN = 30;
+
+function card(cls, html){ const c=document.createElement('div'); c.className='card '+cls; c.innerHTML=html; app.appendChild(c); return c; }
+
+function render(){
+  const x = D[cur] || {}; const d = parse(cur);
+  { const w = cur===key(new Date())?'Сегодня':WD[d.getDay()]; $('#dayTitle').textContent = w[0].toUpperCase()+w.slice(1) + `, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; }
+  $('#prevDay').disabled = cur<=keys[0]; $('#nextDay').disabled = cur>=keys[keys.length-1];
+  app.innerHTML='';
+  const R = readiness(cur); const z = zone(R&&R.score);
+  const dl = x.load||0, a7 = load7(cur), c28 = load28(cur), acwr = c28>0? a7/c28 : null;
+
+  // --- rings
+  card('c12', `<div class="rings">
+    <div>${ring(x.sl_score, 100, 'var(--sleep)', x.sl_score!=null?`${x.sl_score}`:'—', x.sl?hm(x.sl):'')}<div class="ringlbl">Сон</div></div>
+    <div>${ring(R&&R.score, 100, zoneColor[z], R?`${R.score}<small>%</small>`:'—', '')}<div class="ringlbl">Готовность</div></div>
+    <div>${ring(dl, 250, 'var(--blue)', f0(dl), 'нагрузка')}<div class="ringlbl">Нагрузка</div></div></div>`);
+
+  // --- zone + advice
+  const adv = [];
+  if(R){ if(z==='g') adv.push('Организм восстановился. Можно делать интервалы, темповую или длинную.');
+         if(z==='y') adv.push('Восстановление среднее. Лучше лёгкий бег или умеренная нагрузка.');
+         if(z==='r') adv.push('Восстановление низкое. Сегодня лучше отдых, прогулка или очень лёгкая пробежка.'); }
+  const hp = R && R.parts.find(p=>p.id==='hrv'); if(hp){ adv.push(hp.score<40?'HRV ниже твоей нормы.':hp.score>80?'HRV выше нормы, это хороший знак.':'HRV в норме.'); }
+  if(x.sl && x.sl < 6.5*3600) adv.push(`Сна было мало (${hm(x.sl)}).`);
+  if(acwr!=null && acwr>1.5) adv.push('Нагрузка за неделю сильно выше обычной, есть риск перетренироваться.');
+  card('c12', `<div class="zone"><div><span class="chip ${z}">${zoneName[z]}</span> ${acwr!=null?`<span class="sub">&nbsp;нагрузка за 7 дней: ${f0(a7)} при норме ${f0(c28)}</span>`:''}</div><p>${adv.join(' ')||'Недостаточно данных за этот день.'}</p></div>`);
+
+  // --- key metrics with norms
+  const rhrBase = window_('rhr',cur,30).filter(v=>v!=null); const rm=mean(rhrBase), rs=sd(rhrBase);
+  const respBase = window_('resp',cur,30); const pm=mean(respBase), ps=sd(respBase);
+  const hrvLo = x.hrv_lo, hrvHi = x.hrv_hi;
+  const s14 = f => series(f, cur, 14);
+  const stressQ = x.stress==null?'' : x.stress<=25?'<span class="ok">покой</span>': x.stress<=50?'<span class="mut">низкий</span>': x.stress<=75?'<span class="lo">средний</span>':'<span class="lo">высокий</span>';
+  const stepGoal = x.step_goal || 10000;
+  card('c12', `<h2 style="margin-bottom:12px">Ключевые показатели</h2><div class="mgrid">
+    ${metric('HRV', x.hrv!=null?f0(x.hrv):'—', 'мс', rangeStatus(x.hrv, hrvLo, hrvHi), spark(s14('hrv'), 'var(--green)', hrvLo!=null?[hrvLo,hrvHi]:null))}
+    ${metric('Пульс покоя', x.rhr!=null?f0(x.rhr):'—', 'уд/мин', rangeStatus(x.rhr, rm!=null?Math.round(rm-(rs||2)):null, rm!=null?Math.round(rm+(rs||2)):null), spark(s14('rhr'), 'var(--hurt)'))}
+    ${metric('Дыхание', x.resp!=null?f1(x.resp):(x.sl_resp!=null?f1(x.sl_resp):'—'), 'вд/мин', x.resp!=null&&pm!=null?rangeStatus(x.resp, +(pm-(ps||.5)).toFixed(1), +(pm+(ps||.5)).toFixed(1)):'<span class="mut">за ночь</span>', spark(s14('resp'), '#7fd1ff'))}
+    ${metric('Body Battery', (x.bb_max??x.bb_hi)!=null?f0(x.bb_max??x.bb_hi):'—', 'макс', x.bb_charged!=null?`<span class="mut">+${f0(x.bb_charged)} заряд · −${f0(x.bb_drained)} расход</span>`:'', spark(series('bb_max',cur,14).map((p,i)=>({...p, v:p.v??get(p.k,'bb_hi')??null})), 'var(--blue)'))}
+    ${metric('Стресс', x.stress!=null&&x.stress>=0?f0(x.stress):'—', 'из 100', stressQ, spark(s14('stress').map(p=>({...p,v:p.v!=null&&p.v>=0?p.v:null})), 'var(--yellow)'))}
+    ${x.spo2||x.sl_spo2?metric('SpO₂', f0(x.spo2||x.sl_spo2), '%', '<span class="mut">кислород, среднее</span>', spark(s14('spo2'), '#ff7aa8')):''}
+    ${metric('VO₂max', (()=>{ for(let i=0;i<120;i++){ const v=get(addD(cur,-i),'vo2'); if(v) return f1(v);} return '—'; })(), '', '<span class="mut">мл/кг/мин</span>', '')}
+  </div>`);
+
+  // --- what affected readiness
+  if(R) card('c6', `<div class="row" style="margin-bottom:4px"><h2>Что повлияло</h2><span class="sub">против твоей нормы</span></div>
+    <div class="factors">${R.parts.map(p=>{ const dev=(p.score-60)/40; const w=clamp(Math.abs(dev)*50,2,50); const col=dev>=0?'var(--help)':'var(--hurt)';
+      return `<div class="f"><div><b>${p.name}</b><span>вес ${Math.round(p.weight*100)}%</span></div><div class="track"><i style="background:${col};${dev>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i></div><div class="val">${p.val}<br><span class="sub">${p.norm}</span></div></div>`; }).join('')}</div>
+    <div class="lg"><span><i style="background:var(--help)"></i>помогает</span><span><i style="background:var(--hurt)"></i>мешает</span></div>`);
+
+  // --- sleep detail
+  if(x.sl){
+    const tot = (x.sl_deep||0)+(x.sl_light||0)+(x.sl_rem||0)+(x.sl_awake||0) || x.sl;
+    const st = [['Глубокий', x.sl_deep, 'var(--sleep2)'], ['Быстрый (REM)', x.sl_rem, 'var(--sleep3)'], ['Лёгкий', x.sl_light, '#8a7dff'], ['Не спал', x.sl_awake, 'var(--hurt)']];
+    const eff = x.sl_awake!=null? Math.round(100*x.sl/(x.sl+x.sl_awake)) : null;
+    const starts = []; for(let i=0;i<7;i++){ const s=get(addD(cur,-i),'sl_start'); if(s){ const dd=new Date(s); let m=dd.getUTCHours()*60+dd.getUTCMinutes(); if(m<12*60) m+=1440; starts.push(m);} }
+    const reg = starts.length>=3? clamp(Math.round(100 - (sd(starts)||0)*0.6)) : null;
+    const need = x.sl_need; const debt = (()=>{ let s=0; for(let i=1;i<=3;i++){ const k=addD(cur,-i); const sl=get(k,'sl'), nd=get(k,'sl_need'); if(sl&&nd) s+=Math.max(0, nd*60-sl); } return s; })();
+    card('c6', `<div class="sleephead">${ring(x.sl_score,100,'var(--sleep)', x.sl_score!=null?x.sl_score:'—', x.sl_q?({EXCELLENT:'отлично',GOOD:'хорошо',FAIR:'средне',POOR:'плохо'}[x.sl_q]||''):'')}
+      <div><div class="big">${hm(x.sl)}</div><div class="sub">${need?`сна из нужных ${hm(need*60)}`:'сна'}</div><div style="margin-top:8px;font-size:17px">${clk(x.sl_start)} – ${clk(x.sl_end)}</div><div class="sub">в постели ${hm((x.sl_end-x.sl_start)/1000)}</div></div></div>
+      <div class="stages">${st.filter(s=>s[1]).map(s=>`<i style="width:${s[1]/tot*100}%;background:${s[2]}"></i>`).join('')}</div>
+      <div class="sgrid">${st.map(s=>`<div><em style="background:${s[2]}"></em><p style="margin:0"><span>${s[0]} · ${s[1]!=null?Math.round(s[1]/tot*100):0}%</span><b>${hm(s[1]||0)}</b></p></div>`).join('')}</div>
+      <div class="minis"><div><span>Эффективность</span><b>${eff!=null?eff+'%':'—'}</b></div><div><span>Регулярность</span><b>${reg!=null?reg+'%':'—'}</b></div><div><span>Пульс во сне</span><b>${f0(x.sl_hr)}</b></div></div>
+      ${need?`<div class="sub" style="margin-top:12px">Норма сна по Garmin: ${hm(need*60)}${debt>15*60?` · недосып за 3 ночи: ${hm(debt)}`:''}</div>`:''}`);
+  }
+
+  // --- activity of the day
+  const im = (x.im_mod||0)+2*(x.im_vig||0);
+  let imWeek=0; { const dd=parse(cur); const mon=addD(cur,-((dd.getDay()+6)%7)); for(let i=0;i<7;i++){ const k=addD(mon,i); if(k>cur) break; imWeek+=(get(k,'im_mod')||0)+2*(get(k,'im_vig')||0); } }
+  const imGoal = x.im_goal || 150;
+  const icons = {running:'🏃',trail_running:'⛰️',treadmill_running:'🏃',track_running:'🏟️',cycling:'🚴',walking:'🚶',hiking:'🥾',strength_training:'🏋️',lap_swimming:'🏊',yoga:'🧘'};
+  const acts = (x.acts||[]);
+  card(x.sl?'c12':'c6', `<h2>Активность за день</h2>
+    <div class="minis" style="grid-template-columns:repeat(2,1fr)">
+      <div><span>Шаги</span><b>${f0(x.steps)}</b><div class="pbar"><i style="width:${clamp((x.steps||0)/stepGoal*100)}%;background:var(--green)"></i></div><span>цель ${f0(stepGoal)}</span></div>
+      <div><span>Минуты интенсивности (неделя)</span><b>${f0(imWeek)}</b><div class="pbar"><i style="width:${clamp(imWeek/imGoal*100)}%;background:var(--yellow)"></i></div><span>цель ${f0(imGoal)} · сегодня ${f0(im)}</span></div>
+      <div><span>Калории</span><b>${f0(x.cal)}</b><span>активные ${f0(x.cal_active)}</span></div>
+      <div><span>Пульс за день</span><b>${x.hr_min!=null?`${f0(x.hr_min)}–${f0(x.hr_max)}`:'—'}</b><span>мин–макс, уд/мин</span></div>
+    </div>
+    ${x.st_rest!=null?(()=>{ const t=(x.st_rest||0)+(x.st_low||0)+(x.st_med||0)+(x.st_high||0); if(!t) return ''; const seg=[['Покой',x.st_rest,'var(--blue)'],['Низкий',x.st_low,'#f5c24299'],['Средний',x.st_med,'#ff9a3d'],['Высокий',x.st_high,'var(--red)']];
+      return `<div style="margin-top:14px"><div class="trend-h"><b>Стресс за день</b><span>покой ${Math.round(100*(x.st_rest||0)/t)}%</span></div><div class="stages" style="margin:6px 0">${seg.filter(s=>s[1]).map(s=>`<i style="width:${s[1]/t*100}%;background:${s[2]}"></i>`).join('')}</div><div class="lg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${hm(s[1]||0)}</span>`).join('')}</div></div>`; })():''}
+    <div class="acts">${acts.length? acts.map(a=>`<div class="act"><div class="ic" style="background:#26262a">${icons[a.t]||'⚡'}</div><div class="x"><b>${(a.n||a.t||'').replace(/[<>&]/g,'')}</b><span>${a.s||''} · ${hm(a.d)}${a.km?` · ${f1(a.km)} км`:''}${a.hr?` · пульс ${f0(a.hr)}`:''}</span></div><div class="r" style="color:var(--blue)">${a.load?f0(a.load):''}</div></div>`).join('') : '<div class="sub">Тренировок не было</div>'}</div>`);
+
+  // --- trends
+  const tr = card('c12', `<div class="row"><h2>Тренды</h2><div class="seg" id="tseg">${[7,30,90].map(n=>`<button data-n="${n}" class="${n===trendN?'on':''}">${n} дней</button>`).join('')}</div></div>
+    <div class="grid" style="gap:14px">
+      <div class="c6"><div class="trend-h"><b>Готовность</b><span>в среднем <b id="avgR"></b></span></div><div id="tR"></div><div class="lg"><span><i style="background:var(--green)"></i>67–100</span><span><i style="background:var(--yellow)"></i>34–66</span><span><i style="background:var(--red)"></i>0–33</span></div></div>
+      <div class="c6"><div class="trend-h"><b>Сон, часов</b><span>в среднем <b id="avgS"></b></span></div><div id="tS"></div><div class="lg"><span>пунктир: 7 часов · ярче = выше оценка сна</span></div></div>
+      <div class="c6"><div class="trend-h"><b>HRV, мс</b><span>полоса: твоя норма</span></div><div id="tH"></div></div>
+      <div class="c6"><div class="trend-h"><b>Пульс покоя</b><span>в среднем <b id="avgP"></b></span></div><div id="tP"></div></div>
+      <div class="c6"><div class="trend-h"><b>Шаги</b><span>в среднем <b id="avgSt"></b></span></div><div id="tSt"></div></div>
+      <div class="c6"><div class="trend-h"><b>Нагрузка</b><span>в среднем <b id="avgL"></b> в день</span></div><div id="tL"></div></div>
+    </div>`);
+  const N=trendN; const rs_ = series('x',cur,N).map(p=>{ const r=readiness(p.k); return {k:p.k, v:r?r.score:null}; });
+  bars($('#tR'), rs_, {colorFn:p=>zoneColor[zone(p.v)], fmt:v=>v+'%'}); $('#avgR').textContent = rs_.some(p=>p.v!=null)? Math.round(mean(rs_.map(p=>p.v)))+'%' : '—';
+  const sl_ = series('sl',cur,N).map(p=>({...p, v:p.v!=null?p.v/3600:null, sc:get(p.k,'sl_score')}));
+  bars($('#tS'), sl_, {goal:7, colorFn:p=>p.sc==null?'#6c63b5':p.sc>=80?'#b8adff':p.sc>=60?'#8a7dff':'#5b50b0', tipFn:p=>`<b>${p.v!=null?hm(p.v*3600):'—'}</b>${p.sc!=null?` · оценка ${p.sc}`:''}<br><span class="m">${parse(p.k).getDate()} ${MONTHS_GEN[parse(p.k).getMonth()]}</span>`}); $('#avgS').textContent = hm((mean(sl_.map(p=>p.v))||0)*3600);
+  line($('#tH'), series('hrv',cur,N).map(p=>({...p, band: get(p.k,'hrv_lo')!=null?[get(p.k,'hrv_lo'),get(p.k,'hrv_hi')]:null})), {color:'#2fd27a', band:true, fmt:v=>f0(v)+' мс'});
+  const rh_ = series('rhr',cur,N); line($('#tP'), rh_, {color:'#ff8a3d', fmt:v=>f0(v)+' уд/мин'}); $('#avgP').textContent = f0(mean(rh_.map(p=>p.v)));
+  const st_ = series('steps',cur,N); bars($('#tSt'), st_, {goal:stepGoal, colorFn:p=>p.v>=stepGoal?'#2fd27a':'#2fd27a88', fmt:v=>f0(v)+' шагов'}); $('#avgSt').textContent = f0(mean(st_.map(p=>p.v)));
+  const ld_ = series('load',cur,N).map(p=>({...p, v:p.v??0})); bars($('#tL'), ld_, {color:'#3b8cff', fmt:v=>f0(v)}); $('#avgL').textContent = f0(mean(ld_.map(p=>p.v)));
+  $('#tseg').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; trendN=+b.dataset.n; render(); setTimeout(()=>tr.scrollIntoView({block:'start'}),0); };
+
+  // --- insights
+  const ins = insights(cur);
+  if(ins.length) card('c12', `<h2>Что заметно</h2><div class="sub">по последним 60 дням</div><ul class="insights">${ins.map(t=>`<li>${t}</li>`).join('')}</ul>`);
+}
+
+function insights(end){
+  const out=[]; const ks=[]; for(let i=59;i>=0;i--) ks.push(addD(end,-i));
+  const R = Object.fromEntries(ks.map(k=>[k, readiness(k)?.score ?? null]));
+  // after high load days
+  const loads = ks.map(k=>get(k,'load')||0).filter(v=>v>0); if(loads.length>=6){ const thr = loads.sort((a,b)=>a-b)[Math.floor(loads.length*.66)];
+    const hi=[], lo=[]; ks.forEach(k=>{ const n=addD(k,1); if(R[n]==null) return; ((get(k,'load')||0)>=thr?hi:lo).push(R[n]); });
+    if(hi.length>=3&&lo.length>=3) out.push(`После дней с нагрузкой выше ${f0(thr)} готовность на следующее утро в среднем <b>${Math.round(mean(hi))}%</b>, после остальных <b>${Math.round(mean(lo))}%</b>.`); }
+  // short nights
+  const sh=[], ln=[]; ks.forEach(k=>{ const s=get(k,'sl'); if(!s||R[k]==null) return; (s<6.5*3600?sh:ln).push(R[k]); });
+  if(sh.length>=3&&ln.length>=3) out.push(`Ночи короче 6,5 часа дают в среднем <b>${Math.round(mean(sh))}%</b> готовности, ночи длиннее <b>${Math.round(mean(ln))}%</b>.`);
+  // HRV after runs vs rest
+  const hrvAfterRun=[], hrvAfterRest=[]; ks.forEach(k=>{ const n=addD(k,1); const h=get(n,'hrv'); if(h==null) return; ((get(k,'acts')||[]).some(a=>/run/.test(a.t||''))?hrvAfterRun:hrvAfterRest).push(h); });
+  if(hrvAfterRun.length>=3&&hrvAfterRest.length>=3) out.push(`HRV после дня с пробежкой в среднем <b>${f0(mean(hrvAfterRun))} мс</b>, после дня без бега <b>${f0(mean(hrvAfterRest))} мс</b>.`);
+  // RHR trend
+  const a=mean(ks.slice(-30).map(k=>get(k,'rhr'))), b=mean(ks.slice(0,30).map(k=>get(k,'rhr')));
+  if(a!=null&&b!=null&&Math.abs(a-b)>=1) out.push(`Пульс покоя за последние 30 дней ${a<b?'снизился':'вырос'} на <b>${f1(Math.abs(a-b))}</b> уд/мин (${f0(b)} → ${f0(a)}). ${a<b?'Обычно это признак роста формы.':'Это может быть усталость, болезнь или недосып.'}`);
+  // bedtime vs sleep score
+  const early=[], late=[]; ks.forEach(k=>{ const s=get(k,'sl_start'), sc=get(k,'sl_score'); if(!s||sc==null) return; const d=new Date(s); let m=d.getUTCHours()*60+d.getUTCMinutes(); if(m<12*60) m+=1440; (m<=23*60+30?early:late).push(sc); });
+  if(early.length>=3&&late.length>=3) out.push(`Когда ложишься до 23:30, оценка сна в среднем <b>${Math.round(mean(early))}</b>, а когда позже, <b>${Math.round(mean(late))}</b>.`);
+  // steps weekday vs weekend
+  const wd=[], we=[]; ks.forEach(k=>{ const s=get(k,'steps'); if(s==null) return; const g=parse(k).getDay(); (g===0||g===6?we:wd).push(s); });
+  if(wd.length>=5&&we.length>=2) out.push(`В будни в среднем <b>${f0(mean(wd))}</b> шагов, в выходные <b>${f0(mean(we))}</b>.`);
+  return out;
+}
+
+$('#prevDay').onclick = ()=>{ const i=keys.indexOf(cur); if(i>0){ cur=keys[i-1]; render(); } };
+$('#nextDay').onclick = ()=>{ const i=keys.indexOf(cur); if(i<keys.length-1){ cur=keys[i+1]; render(); } };
+render();
+let rw=innerWidth; addEventListener('resize',()=>{ if(Math.abs(innerWidth-rw)>40){ rw=innerWidth; render(); } });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

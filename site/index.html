@@ -11,44 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<style>
-:root{
-  --bg:#0b0b0c; --card:#161618; --card2:#1d1d20; --line:#2a2a2e; --grid:#232327;
-  --text:#f2f2f3; --muted:#9a9aa1; --faint:#6b6b72;
-  --accent:#ff6a1f; --accent-soft:rgba(255,106,31,.18);
-  --lime:#c6f432; --lime-soft:rgba(198,244,50,.12); --miss:#ff8a4c;
-  --h0:#222226; --h1:#5a2a12; --h2:#94411a; --h3:#d25a1f; --h4:#ff8a4c;
-  --r:18px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:28px;margin:0;letter-spacing:-.02em}
-h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:13px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
-.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
-@media (max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.c3{grid-column:span 6}}
-.kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.kpi .val{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
-.kpi .val small{font-size:15px;font-weight:500;color:var(--muted);margin-left:3px}
-.kpi .foot{color:var(--muted);font-size:13px;margin-top:2px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.seg{display:inline-flex;background:var(--card2);border-radius:999px;padding:3px}
-.seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:600}
-.seg button.on{background:var(--text);color:#111}
-.stats3{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 10px}
-.stats3 div span{display:block;color:var(--muted);font-size:13px}
-.stats3 div b{font-size:22px;font-variant-numeric:tabular-nums}
-svg{display:block;width:100%;height:auto;overflow:visible}
-svg text{fill:var(--muted);font-size:11px;font-family:inherit}
-.tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.35;z-index:10;opacity:0;transition:opacity .08s;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.tip b{font-variant-numeric:tabular-nums}
-.tip .m{color:var(--muted)}
-/* heatmap */
+<link rel="stylesheet" href="common.css">
+<style>/* heatmap */
 .hm-scroll{overflow-x:auto;padding-bottom:4px}
 .legend{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;justify-content:flex-end;margin-top:8px}
 .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
@@ -93,12 +57,11 @@ th{color:var(--muted);font-weight:500;text-align:right;padding:6px 8px;border-bo
 td{padding:8px;text-align:right;border-bottom:1px solid var(--grid)}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
 .tbl{overflow-x:auto}
-.empty{color:var(--muted);padding:40px;text-align:center}
-footer{color:var(--faint);font-size:12px;margin-top:22px;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="tabs"><a href="./" class="on">Бег</a><a href="health.html">Здоровье</a></nav>
   <header>
     <h1>Мой бег</h1>
     <div class="sub" id="updated"></div>
