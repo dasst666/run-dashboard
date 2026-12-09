@@ -151,7 +151,7 @@ const D = data.days; for(const k in D){ const x=D[k];
     if(tot>0){ const deep=(x.sl_deep||0)/tot, rem=(x.sl_rem||0)/tot, aw=(x.sl_awake||0)/(x.sl+(x.sl_awake||0));
       x.sl_score=Math.round(55*Math.min(1,x.sl/need)+15*Math.min(1,deep/.18)+15*Math.min(1,rem/.21)+15*Math.max(0,1-aw/.15)); x.sl_own=true;
       x.sl_q = x.sl_score>=90?'EXCELLENT':x.sl_score>=80?'GOOD':x.sl_score>=60?'FAIR':'POOR'; } } if(x.hrv==null&&x.sl_hrv!=null) x.hrv=x.sl_hrv; if(x.rhr==null&&x.sl_rhr!=null) x.rhr=x.sl_rhr; }
-const keys = Object.keys(D).sort();
+const keys = Object.keys(D).filter(k=>Object.keys(D[k]).length>2).sort();
 $('#updated').textContent = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const get = (k, f) => D[k] ? D[k][f] : undefined;
 const series = (f, end, n) => { const out=[]; for(let i=n-1;i>=0;i--){ const k=addD(end,-i); out.push({k, v: get(k,f) ?? null}); } return out; };
