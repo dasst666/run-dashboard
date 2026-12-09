@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 BASE = os.environ.get("GARMIN_API_BASE_URL", "https://personal.connectapi.garmin.com")
 DATA = os.path.join(os.path.dirname(__file__), "..", "site", "data")
 ENC_PATH, PLAIN_PATH = os.path.join(DATA, "health.enc.json"), os.path.join(DATA, "health.json")
-BACKFILL_DAYS, REFRESH_DAYS = 365, 14
+BACKFILL_DAYS, REFRESH_DAYS, DETAIL_DAYS, SCHEMA = 365, 14, 120, 2
 ITER = 200_000
 
 
@@ -91,7 +91,7 @@ def clean(d):
 
 
 # ---------------------------------------------------------------- fetchers
-def fetch_all(api, start, end):
+def fetch_all(api, start, end, detail_days):
     days = {}
     def put(day, **vals):
         if day: days.setdefault(day[:10], {}).update(clean(vals))
@@ -99,7 +99,12 @@ def fetch_all(api, start, end):
     print("daily summaries v2")
     first = True
     for s, e in chunks(start, end, 31):
-        for d in as_list(api.get("/usersummary-service/v2/dailysummaries", {"startDate": s, "endDate": e}), "dailySummaries", "summaries"):
+        payload = api.get("/usersummary-service/v2/dailysummaries", {"startDate": s, "endDate": e})
+        if first and payload is not None:
+            print(f"  v2 payload type={type(payload).__name__} keys={sorted(payload.keys())[:30] if isinstance(payload, dict) else len(payload)}")
+        rows = as_list(payload, "dailySummaries", "summaries", "dailySummaryList", "values", "data")
+        if isinstance(payload, dict) and not rows and payload.get("calendarDate"): rows = [payload]
+        for d in rows:
             if first: shape("v2", d); first = False
             bb_min, bb_max = dig(d, "bodyBattery.minValue"), dig(d, "bodyBattery.maxValue")
             put(d.get("calendarDate"),
@@ -171,6 +176,52 @@ def fetch_all(api, start, end):
             g = d.get("generic") or {}
             put(g.get("calendarDate"), vo2=g.get("vo2MaxPreciseValue") or g.get("vo2MaxValue"))
 
+    print(f"per-day detail for last {detail_days} days (sleep score, resting HR, steps)")
+    shown = set()
+    for i in range(detail_days):
+        day = (end - timedelta(days=i)).isoformat()
+        sp = api.get("/sleep-service/sleep/dailySleep", {"date": day})
+        if isinstance(sp, dict):
+            dto = sp.get("dailySleepDTO") or {}
+            if "sleep" not in shown and dto.get("sleepTimeSeconds"):
+                shown.add("sleep"); print(f"  dailySleep top keys: {sorted(sp.keys())[:40]}"); print(f"  dailySleepDTO keys: {sorted(dto.keys())[:80]}")
+            sc = dto.get("sleepScores") or {}
+            need = dto.get("sleepNeed") or {}
+            sub = {k: (v.get("qualifierKey") if isinstance(v, dict) else None) for k, v in sc.items() if k not in ("overall", "totalDuration")}
+            put(day, sl_score=dig(sc, "overall.value"), sl_q=dig(sc, "overall.qualifierKey"),
+                sl_hr=dto.get("avgHeartRate"), sl_resp=dto.get("averageRespirationValue"),
+                sl_stress=dto.get("avgSleepStress"), sl_awakes=dto.get("awakeCount"),
+                sl_fb=dto.get("sleepScoreFeedback"), sl_insight=dto.get("sleepScoreInsight"),
+                sl_sub=clean(sub) or None, sl_need=need.get("actual") if isinstance(need, dict) else None,
+                sl_spo2=dto.get("averageSpO2Value"),
+                sl_hrv=sp.get("avgOvernightHrv"), sl_rhr=sp.get("restingHeartRate"),
+                bb_sleep_change=sp.get("bodyBatteryChange"))
+            if dto.get("sleepTimeSeconds"):
+                put(day, sl=dto.get("sleepTimeSeconds"), sl_deep=dto.get("deepSleepSeconds"), sl_light=dto.get("lightSleepSeconds"),
+                    sl_rem=dto.get("remSleepSeconds"), sl_awake=dto.get("awakeSleepSeconds"),
+                    sl_start=dto.get("sleepStartTimestampLocal"), sl_end=dto.get("sleepEndTimestampLocal"))
+        us = api.get("/usersummary-service/usersummary/daily", {"calendarDate": day})
+        if isinstance(us, dict) and us:
+            if "us" not in shown: shown.add("us"); print(f"  usersummary keys: {sorted(us.keys())[:90]}")
+            put(day, steps=us.get("totalSteps"), step_goal=us.get("dailyStepGoal"), dist=us.get("totalDistanceMeters"),
+                floors=us.get("floorsAscended"), cal=us.get("totalKilocalories"), cal_active=us.get("activeKilocalories"),
+                rhr=us.get("restingHeartRate"), hr_min=us.get("minHeartRate"), hr_max=us.get("maxHeartRate"),
+                im_mod=us.get("moderateIntensityMinutes"), im_vig=us.get("vigorousIntensityMinutes"), im_goal=us.get("intensityMinutesGoal"),
+                stress=us.get("averageStressLevel") if (us.get("averageStressLevel") or -1) >= 0 else None,
+                stress_max=us.get("maxStressLevel") if (us.get("maxStressLevel") or -1) >= 0 else None,
+                bb_charged=us.get("bodyBatteryChargedValue"), bb_drained=us.get("bodyBatteryDrainedValue"),
+                bb_max=us.get("bodyBatteryHighestValue"), bb_min=us.get("bodyBatteryLowestValue"),
+                bb_latest=us.get("bodyBatteryMostRecentValue"), bb_wake=us.get("bodyBatteryAtWakeTime"),
+                spo2=us.get("averageSpo2"), resp=us.get("avgWakingRespirationValue"),
+                sedentary=us.get("sedentarySeconds"), active_s=us.get("activeSeconds"))
+
+    print("steps (range)")
+    for s, e in chunks(start, end, 28):
+        for d in as_list(api.get(f"/usersummary-service/stats/steps/daily/{s}/{e}")):
+            day = d.get("calendarDate")
+            if day and not (days.get(day) or {}).get("steps"):
+                put(day, steps=d.get("totalSteps"), step_goal=d.get("stepGoal"), dist=d.get("totalDistance"))
+
     print("training load (all activities)")
     page_start = 0
     since = start.isoformat()
@@ -225,25 +276,26 @@ def main():
         print("DASHBOARD_PASSWORD is not set and HEALTH_PUBLIC is not true: skipping health data (nothing is published).")
         return
 
-    old = {}
+    old, old_schema = {}, 0
     try:
         if password and os.path.exists(ENC_PATH):
-            old = decrypt(json.load(open(ENC_PATH)), password).get("days", {})
+            prev = decrypt(json.load(open(ENC_PATH)), password); old, old_schema = prev.get("days", {}), prev.get("schema", 1)
         elif not password and os.path.exists(PLAIN_PATH):
-            old = json.load(open(PLAIN_PATH)).get("days", {})
+            prev = json.load(open(PLAIN_PATH)); old, old_schema = prev.get("days", {}), prev.get("schema", 1)
     except Exception as e:  # wrong/rotated password -> rebuild from scratch
         print("existing health file unreadable, rebuilding:", type(e).__name__)
         old = {}
 
     end = date.today()
-    start = end - timedelta(days=(REFRESH_DAYS if len(old) > 30 else BACKFILL_DAYS) - 1)
-    print(f"fetching {start} .. {end} ({'refresh' if len(old) > 30 else 'backfill'})")
-    new = fetch_all(Api(key), start, end)
+    backfill = len(old) <= 30 or old_schema < SCHEMA
+    start = end - timedelta(days=(BACKFILL_DAYS if backfill else REFRESH_DAYS) - 1)
+    print(f"fetching {start} .. {end} ({'backfill' if backfill else 'refresh'})")
+    new = fetch_all(Api(key), start, end, DETAIL_DAYS if backfill else REFRESH_DAYS)
 
-    days = dict(old)
+    days = {k: dict(v) for k, v in old.items()}
     for k, v in new.items():
-        days[k] = v  # refreshed days replace older copies entirely
-    out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        days.setdefault(k, {}).update(v)
+    out = {"schema": SCHEMA, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "days": dict(sorted(days.items()))}
     os.makedirs(DATA, exist_ok=True)
     if password:

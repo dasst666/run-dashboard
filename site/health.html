@@ -146,7 +146,8 @@ if(enc){
 }
 if(!data){ app.innerHTML = '<div class="card c12 empty">Данных здоровья пока нет. Добавь секрет DASHBOARD_PASSWORD и запусти workflow «Update runs».</div>'; return; }
 
-const D = data.days; const keys = Object.keys(D).sort();
+const D = data.days; for(const k in D){ const x=D[k]; if(x.hrv==null&&x.sl_hrv!=null) x.hrv=x.sl_hrv; if(x.rhr==null&&x.sl_rhr!=null) x.rhr=x.sl_rhr; }
+const keys = Object.keys(D).sort();
 $('#updated').textContent = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const get = (k, f) => D[k] ? D[k][f] : undefined;
 const series = (f, end, n) => { const out=[]; for(let i=n-1;i>=0;i--){ const k=addD(end,-i); out.push({k, v: get(k,f) ?? null}); } return out; };
@@ -163,7 +164,7 @@ function readiness(k){
   }
   if(x.sl_score!=null) parts.push({id:'sleep', name:'Сон', w:.30, score:x.sl_score, val:`${f0(x.sl_score)}`, norm:'оценка Garmin'});
   if(x.rhr!=null){ const base = mean(window_('rhr',k,30)); if(base!=null) parts.push({id:'rhr', name:'Пульс покоя', w:.15, score:clamp(70-10*(x.rhr-base)), val:`${f0(x.rhr)} уд/мин`, norm:`норма ${f0(base)}`}); }
-  const bb = x.bb_max ?? x.bb_hi; if(bb!=null) parts.push({id:'bb', name:'Body Battery', w:.15, score:bb, val:`${f0(bb)}`, norm:'максимум утром'});
+  const bb = x.bb_wake ?? x.bb_max ?? x.bb_hi; if(bb!=null) parts.push({id:'bb', name:'Body Battery', w:.15, score:bb, val:`${f0(bb)}`, norm:x.bb_wake!=null?'при пробуждении':'максимум за день'});
   if(!parts.length) return null;
   const W = parts.reduce((s,p)=>s+p.w,0);
   parts.forEach(p=>p.weight=p.w/W);
@@ -270,7 +271,7 @@ function render(){
     ${metric('HRV', x.hrv!=null?f0(x.hrv):'—', 'мс', rangeStatus(x.hrv, hrvLo, hrvHi), spark(s14('hrv'), 'var(--green)', hrvLo!=null?[hrvLo,hrvHi]:null))}
     ${metric('Пульс покоя', x.rhr!=null?f0(x.rhr):'—', 'уд/мин', rangeStatus(x.rhr, rm!=null?Math.round(rm-(rs||2)):null, rm!=null?Math.round(rm+(rs||2)):null), spark(s14('rhr'), 'var(--hurt)'))}
     ${metric('Дыхание', x.resp!=null?f1(x.resp):(x.sl_resp!=null?f1(x.sl_resp):'—'), 'вд/мин', x.resp!=null&&pm!=null?rangeStatus(x.resp, +(pm-(ps||.5)).toFixed(1), +(pm+(ps||.5)).toFixed(1)):'<span class="mut">за ночь</span>', spark(s14('resp'), '#7fd1ff'))}
-    ${metric('Body Battery', (x.bb_max??x.bb_hi)!=null?f0(x.bb_max??x.bb_hi):'—', 'макс', x.bb_charged!=null?`<span class="mut">+${f0(x.bb_charged)} заряд · −${f0(x.bb_drained)} расход</span>`:'', spark(series('bb_max',cur,14).map((p,i)=>({...p, v:p.v??get(p.k,'bb_hi')??null})), 'var(--blue)'))}
+    ${metric('Body Battery', (x.bb_wake??x.bb_max??x.bb_hi)!=null?f0(x.bb_wake??x.bb_max??x.bb_hi):'—', x.bb_wake!=null?'утром':'макс', x.bb_charged!=null?`<span class="mut">+${f0(x.bb_charged)} заряд · −${f0(x.bb_drained)} расход</span>`:'', spark(series('bb_max',cur,14).map((p,i)=>({...p, v:p.v??get(p.k,'bb_hi')??null})), 'var(--blue)'))}
     ${metric('Стресс', x.stress!=null&&x.stress>=0?f0(x.stress):'—', 'из 100', stressQ, spark(s14('stress').map(p=>({...p,v:p.v!=null&&p.v>=0?p.v:null})), 'var(--yellow)'))}
     ${x.spo2||x.sl_spo2?metric('SpO₂', f0(x.spo2||x.sl_spo2), '%', '<span class="mut">кислород, среднее</span>', spark(s14('spo2'), '#ff7aa8')):''}
     ${metric('VO₂max', (()=>{ for(let i=0;i<120;i++){ const v=get(addD(cur,-i),'vo2'); if(v) return f1(v);} return '—'; })(), '', '<span class="mut">мл/кг/мин</span>', '')}
