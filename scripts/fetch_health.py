@@ -210,7 +210,7 @@ def fetch_all(api, start, end, detail_days):
             nn = lambda o: sorted(k for k, v in o.items() if v not in (None, [], {}, 0)) if isinstance(o, dict) else type(o).__name__
             print(f"  [{day}] dailySleep non-empty: {nn(sp)}"[:600])
             print(f"  [{day}] dailySleepDTO non-empty: {nn((sp or {}).get('dailySleepDTO') if isinstance(sp, dict) else None)}"[:600])
-            print(f"  [{day}] usersummary non-empty: {nn(us)}"[:900])
+            print(f"  [{day}] lastSync={(us or {}).get('lastSyncTimestampGMT') if isinstance(us, dict) else None}")
         if isinstance(us, dict) and us:
             if "us" not in shown: shown.add("us"); print(f"  usersummary keys: {sorted(us.keys())[:90]}")
             put(day, steps=us.get("totalSteps"), step_goal=us.get("dailyStepGoal"), dist=us.get("totalDistanceMeters"),
