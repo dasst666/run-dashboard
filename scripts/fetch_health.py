@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 BASE = os.environ.get("GARMIN_API_BASE_URL", "https://personal.connectapi.garmin.com")
 DATA = os.path.join(os.path.dirname(__file__), "..", "site", "data")
 ENC_PATH, PLAIN_PATH = os.path.join(DATA, "health.enc.json"), os.path.join(DATA, "health.json")
-BACKFILL_DAYS, REFRESH_DAYS, DETAIL_DAYS, SCHEMA = 365, 14, 120, 2
+BACKFILL_DAYS, REFRESH_DAYS, DETAIL_DAYS, SCHEMA = 365, 14, 120, 3
 ITER = 200_000
 
 
@@ -33,7 +33,10 @@ class Api:
                 with urllib.request.urlopen(r, timeout=60) as resp:
                     return resp.status, resp.read()
             except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 502, 503, 504) and attempt < 3:
+                if e.code == 429 and attempt < 3:
+                    ra = e.headers.get("Retry-After")
+                    time.sleep(min(90, int(ra)) if ra and ra.isdigit() else 20 * (attempt + 1)); continue
+                if e.code in (500, 502, 503, 504) and attempt < 3:
                     time.sleep(5 * (attempt + 1)); continue
                 return e.code, b""
             except urllib.error.URLError:
@@ -180,10 +183,11 @@ def fetch_all(api, start, end, detail_days):
     shown = set()
     for i in range(detail_days):
         day = (end - timedelta(days=i)).isoformat()
+        time.sleep(0.4)
         sp = api.get("/sleep-service/sleep/dailySleep", {"date": day})
         if isinstance(sp, dict):
-            dto = sp.get("dailySleepDTO") or {}
-            if "sleep" not in shown and dto.get("sleepTimeSeconds"):
+            dto = sp.get("dailySleepDTO") or sp
+            if "sleep" not in shown and sp:
                 shown.add("sleep"); print(f"  dailySleep top keys: {sorted(sp.keys())[:40]}"); print(f"  dailySleepDTO keys: {sorted(dto.keys())[:80]}")
             sc = dto.get("sleepScores") or {}
             need = dto.get("sleepNeed") or {}
@@ -200,6 +204,7 @@ def fetch_all(api, start, end, detail_days):
                 put(day, sl=dto.get("sleepTimeSeconds"), sl_deep=dto.get("deepSleepSeconds"), sl_light=dto.get("lightSleepSeconds"),
                     sl_rem=dto.get("remSleepSeconds"), sl_awake=dto.get("awakeSleepSeconds"),
                     sl_start=dto.get("sleepStartTimestampLocal"), sl_end=dto.get("sleepEndTimestampLocal"))
+        time.sleep(0.4)
         us = api.get("/usersummary-service/usersummary/daily", {"calendarDate": day})
         if isinstance(us, dict) and us:
             if "us" not in shown: shown.add("us"); print(f"  usersummary keys: {sorted(us.keys())[:90]}")
