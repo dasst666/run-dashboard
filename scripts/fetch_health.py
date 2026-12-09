@@ -131,7 +131,7 @@ def fetch_all(api, start, end, detail_days):
             if not d.get("sleepTimeSeconds"): continue
             sc = d.get("sleepScores") or {}
             sub = {k: (v.get("qualifierKey") if isinstance(v, dict) else None) for k, v in sc.items() if k != "overall"}
-            need = d.get("sleepNeed") or {}
+            need = d.get("sleepNeed") or d.get("nextSleepNeed") or {}
             put(d.get("calendarDate"),
                 sl=d.get("sleepTimeSeconds"), sl_deep=d.get("deepSleepSeconds"), sl_light=d.get("lightSleepSeconds"),
                 sl_rem=d.get("remSleepSeconds"), sl_awake=d.get("awakeSleepSeconds"), sl_nap=d.get("napTimeSeconds"),
@@ -196,7 +196,7 @@ def fetch_all(api, start, end, detail_days):
                 sl_hr=dto.get("avgHeartRate"), sl_resp=dto.get("averageRespirationValue"),
                 sl_stress=dto.get("avgSleepStress"), sl_awakes=dto.get("awakeCount"),
                 sl_fb=dto.get("sleepScoreFeedback"), sl_insight=dto.get("sleepScoreInsight"),
-                sl_sub=clean(sub) or None, sl_need=need.get("actual") if isinstance(need, dict) else None,
+                sl_sub=clean(sub) or None, sl_need=need.get("actual") if isinstance(need, dict) else (need if isinstance(need, (int, float)) else None),
                 sl_spo2=dto.get("averageSpO2Value"),
                 sl_hrv=sp.get("avgOvernightHrv"), sl_rhr=sp.get("restingHeartRate"),
                 bb_sleep_change=sp.get("bodyBatteryChange"))

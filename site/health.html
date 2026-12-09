@@ -92,7 +92,7 @@
     <div class="sub" id="updated"></div>
   </header>
   <div id="app" class="grid"><div class="card c12 empty">Загружаю…</div></div>
-  <footer>Данные: Garmin Connect · «Готовность» и «Что повлияло» считаются на сайте из HRV, сна, пульса покоя и Body Battery, это не медицинская оценка</footer>
+  <footer>Данные: Garmin Connect · «Готовность» считается из HRV, сна, пульса покоя и Body Battery; оценка сна из длительности относительно нормы Garmin и доли глубокого/REM сна (Garmin API не отдаёт свою). Это не медицинская оценка</footer>
 </div>
 <div class="tip" id="tip"></div>
 <script>
@@ -146,7 +146,11 @@ if(enc){
 }
 if(!data){ app.innerHTML = '<div class="card c12 empty">Данных здоровья пока нет. Добавь секрет DASHBOARD_PASSWORD и запусти workflow «Update runs».</div>'; return; }
 
-const D = data.days; for(const k in D){ const x=D[k]; if(x.hrv==null&&x.sl_hrv!=null) x.hrv=x.sl_hrv; if(x.rhr==null&&x.sl_rhr!=null) x.rhr=x.sl_rhr; }
+const D = data.days; for(const k in D){ const x=D[k];
+  if(x.sl_score==null && x.sl){ const tot=(x.sl_deep||0)+(x.sl_light||0)+(x.sl_rem||0); const need=(x.sl_need||480)*60;
+    if(tot>0){ const deep=(x.sl_deep||0)/tot, rem=(x.sl_rem||0)/tot, aw=(x.sl_awake||0)/(x.sl+(x.sl_awake||0));
+      x.sl_score=Math.round(55*Math.min(1,x.sl/need)+15*Math.min(1,deep/.18)+15*Math.min(1,rem/.21)+15*Math.max(0,1-aw/.15)); x.sl_own=true;
+      x.sl_q = x.sl_score>=90?'EXCELLENT':x.sl_score>=80?'GOOD':x.sl_score>=60?'FAIR':'POOR'; } } if(x.hrv==null&&x.sl_hrv!=null) x.hrv=x.sl_hrv; if(x.rhr==null&&x.sl_rhr!=null) x.rhr=x.sl_rhr; }
 const keys = Object.keys(D).sort();
 $('#updated').textContent = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const get = (k, f) => D[k] ? D[k][f] : undefined;
@@ -162,7 +166,7 @@ function readiness(k){
     if(lo==null||hi==null){ const w = window_('hrv',k,28); const m=mean(w), s=sd(w); if(m!=null&&s!=null){ lo=m-s; hi=m+s; } }
     if(lo!=null&&hi!=null&&hi>lo){ const mid=(lo+hi)/2; parts.push({id:'hrv', name:'HRV', w:.40, score:clamp(60+40*(x.hrv-mid)/((hi-lo)/2)), val:`${f0(x.hrv)} мс`, norm:`${f0(lo)}–${f0(hi)}`}); }
   }
-  if(x.sl_score!=null) parts.push({id:'sleep', name:'Сон', w:.30, score:x.sl_score, val:`${f0(x.sl_score)}`, norm:'оценка Garmin'});
+  if(x.sl_score!=null) parts.push({id:'sleep', name:'Сон', w:.30, score:x.sl_score, val:`${f0(x.sl_score)}`, norm:x.sl_own?'длительность и фазы':'оценка Garmin'});
   if(x.rhr!=null){ const base = mean(window_('rhr',k,30)); if(base!=null) parts.push({id:'rhr', name:'Пульс покоя', w:.15, score:clamp(70-10*(x.rhr-base)), val:`${f0(x.rhr)} уд/мин`, norm:`норма ${f0(base)}`}); }
   const bb = x.bb_wake ?? x.bb_max ?? x.bb_hi; if(bb!=null) parts.push({id:'bb', name:'Body Battery', w:.15, score:bb, val:`${f0(bb)}`, norm:x.bb_wake!=null?'при пробуждении':'максимум за день'});
   if(!parts.length) return null;
