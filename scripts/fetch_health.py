@@ -302,6 +302,10 @@ def main():
         days.setdefault(k, {}).update(v)
     out = {"schema": SCHEMA, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "days": dict(sorted(days.items()))}
+    cov = {}
+    for v in days.values():
+        for f in v: cov[f] = cov.get(f, 0) + 1
+    print("days with each field:", dict(sorted(cov.items())))
     os.makedirs(DATA, exist_ok=True)
     if password:
         json.dump(encrypt(out, password), open(ENC_PATH, "w"))
