@@ -146,7 +146,7 @@ if(enc){
 }
 if(!data){ app.innerHTML = '<div class="card c12 empty">Данных здоровья пока нет. Добавь секрет DASHBOARD_PASSWORD и запусти workflow «Update runs».</div>'; return; }
 
-const D = data.days; for(const k in D){ const x=D[k];
+const D = data.days; const todayKey = key(new Date()); for(const k in D){ const x=D[k];
   if(x.sl_score==null && x.sl){ const tot=(x.sl_deep||0)+(x.sl_light||0)+(x.sl_rem||0); const need=(x.sl_need||480)*60;
     if(tot>0){ const deep=(x.sl_deep||0)/tot, rem=(x.sl_rem||0)/tot, aw=(x.sl_awake||0)/(x.sl+(x.sl_awake||0));
       x.sl_score=Math.round(55*Math.min(1,x.sl/need)+15*Math.min(1,deep/.18)+15*Math.min(1,rem/.21)+15*Math.max(0,1-aw/.15)); x.sl_own=true;
@@ -245,6 +245,7 @@ function render(){
   { const w = cur===key(new Date())?'Сегодня':WD[d.getDay()]; $('#dayTitle').textContent = w[0].toUpperCase()+w.slice(1) + `, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; }
   $('#prevDay').disabled = cur<=keys[0]; $('#nextDay').disabled = cur>=keys[keys.length-1];
   app.innerHTML='';
+  if(cur===keys[keys.length-1] && cur<todayKey){ card('c12', `<div class="sub">Показан последний полный день. Garmin Personal API отдаёт сон, шаги, HRV и Body Battery за день только после его окончания, поэтому сегодняшние данные появятся завтра утром. Тренировки при этом приходят сразу.</div>`).style.padding='12px 16px'; }
   const R = readiness(cur); const z = zone(R&&R.score);
   const dl = x.load||0, a7 = load7(cur), c28 = load28(cur), acwr = c28>0? a7/c28 : null;
 
