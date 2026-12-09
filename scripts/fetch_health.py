@@ -306,6 +306,8 @@ def main():
     for v in days.values():
         for f in v: cov[f] = cov.get(f, 0) + 1
     print("days with each field:", dict(sorted(cov.items())))
+    for k in sorted(days)[-3:]:
+        print(f"  {k}: {len(days[k])} fields, has sleep={'sl' in days[k]} steps={'steps' in days[k]} rhr={'rhr' in days[k]} hrv={'hrv' in days[k]}")
     os.makedirs(DATA, exist_ok=True)
     if password:
         json.dump(encrypt(out, password), open(ENC_PATH, "w"))
