@@ -245,7 +245,7 @@ function render(){
   { const w = cur===key(new Date())?'Сегодня':WD[d.getDay()]; $('#dayTitle').textContent = w[0].toUpperCase()+w.slice(1) + `, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; }
   $('#prevDay').disabled = cur<=keys[0]; $('#nextDay').disabled = cur>=keys[keys.length-1];
   app.innerHTML='';
-  if(cur===keys[keys.length-1] && cur<todayKey){ card('c12', `<div class="sub">Показан последний полный день. Garmin Personal API отдаёт сон, шаги, HRV и Body Battery за день только после его окончания, поэтому сегодняшние данные появятся завтра утром. Тренировки при этом приходят сразу.</div>`).style.padding='12px 16px'; }
+  if(cur===keys[keys.length-1] && cur<todayKey){ card('c12', `<div class="sub">Показан последний полный день. Garmin Personal API пока не отдаёт сон, шаги, HRV и Body Battery за сегодня: похоже, день публикуется только после его окончания. Данные появятся при следующей выгрузке, как только Garmin их отдаст. Тренировки при этом приходят сразу.</div>`).style.padding='12px 16px'; }
   const R = readiness(cur); const z = zone(R&&R.score);
   const dl = x.load||0, a7 = load7(cur), c28 = load28(cur), acwr = c28>0? a7/c28 : null;
 
