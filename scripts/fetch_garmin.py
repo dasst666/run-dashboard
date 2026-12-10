@@ -3,7 +3,7 @@
 
 Auth: GARMIN_PERSONAL_API_KEY (GCDC_...) is exchanged for a short-lived bearer
 token. Only summary fields are kept (no GPS / polylines).
-Writes site/data/runs.json.
+Writes site/data/runs.json (summary fields only).
 """
 import json, os, sys, time, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone
