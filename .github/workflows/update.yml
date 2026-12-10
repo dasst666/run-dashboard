@@ -2,7 +2,7 @@ name: Update runs
 
 on:
   schedule:
-    - cron: "0 1-19/2 * * *"   # every 2 hours, 06:00–00:00 Almaty
+    - cron: "17 0-19 * * *"   # hourly at :17 (off-peak minute, GitHub delays :00), 05:17–00:17 Almaty
   workflow_dispatch:
   push:
     branches: [main]
