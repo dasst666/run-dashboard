@@ -17,9 +17,9 @@
 .legend{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;justify-content:flex-end;margin-top:8px}
 .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
 /* calendar */
-.cal{display:grid;grid-template-columns:repeat(7,1fr) 44px;gap:8px 4px;align-items:center;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 34px;gap:8px 4px;align-items:center;text-align:center}
 .cal .dow{color:var(--muted);font-size:13px;padding-bottom:4px}
-.day{width:40px;height:40px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid #3a3a3f;color:var(--text);position:relative;font-variant-numeric:tabular-nums}
+.day{width:100%;max-width:40px;aspect-ratio:1;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid #3a3a3f;color:var(--text);position:relative;font-variant-numeric:tabular-nums}
 .day.out{border-color:transparent;color:var(--faint)}
 .day.past{border-color:transparent;background:#232327}
 .day.run{background:var(--text);border-color:var(--text);color:#111;font-weight:700}
@@ -67,7 +67,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
     <div class="sub" id="updated"></div>
   </header>
   <div id="app" class="grid"><div class="card c12 empty">Загружаю данные…</div></div>
-  <footer>Данные: Garmin Connect · обновляется автоматически раз в день</footer>
+  <footer>Данные: Garmin Connect · обновляется автоматически каждый час</footer>
 </div>
 <div class="tip" id="tip"></div>
 <script>
@@ -231,7 +231,7 @@ function drawCal(){
     const w = weekAgg(mon);
     for(let i=0;i<7;i++){ const d=addDays(mon,i); const k=key(d); const x=byDay.get(k); const out=d.getMonth()!==calM;
       let cls='day'; if(out) cls+=' out'; else if(x) cls+=' run'; else if(d<today) cls+=' past'; else cls+=' future'; if(+d===+today) cls+=' today';
-      html += `<div><div class="${cls}" ${x?`data-k="${k}"`:''}>${x&&!out?'<svg viewBox="0 0 24 24" width="20" height="20" style="width:20px"><path fill="#111" d="M3 15.5c0-1 .6-1.6 1.4-1.8l3.2-.7 2-4.8c.3-.7 1-1 1.7-.8l1.4.5c.5.2.8.7.7 1.2l-.2 1 1.6 1.4 3.5.9c1.6.4 2.7 1.8 2.7 3.4V17c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1v-1.5Z"/></svg>':d.getDate()}</div></div>`; }
+      html += `<div><div class="${cls}" ${x?`data-k="${k}"`:''}>${x&&!out?'<svg viewBox="0 0 24 24" width="24" height="24" style="width:24px"><g transform="translate(0 -2.5)"><g fill="#111"><path d="M2.5 17.2V10.6c0-1 .7-1.8 1.7-1.8h2.9c.6 0 1.1.3 1.4.8l1.1 1.9c.3.5.8.8 1.3.9l3.4.6 4.1 1.1c1.9.5 3.1 2 3.1 3.6v.5Z"/><rect x="2" y="17.8" width="20.6" height="2.4" rx="1.2"/></g><g stroke="#f2f2f3" stroke-width="1.1" stroke-linecap="round" fill="none"><path d="M9.6 12.9l1.2-1.3M11.7 13.4l1.2-1.4M13.8 13.9l1.1-1.4M2.6 15.6h4.4"/></g></g></svg>':d.getDate()}</div></div>`; }
     const inStreak = w.n>0; const goal = w.n>=GOAL_WEEK;
     html += `<div><div class="wk ${inStreak?'ok':''}" title="${w.n} за неделю">${inStreak?(goal?'★':'✓'):''}</div></div>`;
     mon = addDays(mon,7);
@@ -243,33 +243,8 @@ drawCal();
 $('#calPrev').onclick = ()=>{ calM--; if(calM<0){calM=11;calY--;} drawCal(); };
 $('#calNext').onclick = ()=>{ calM++; if(calM>11){calM=0;calY++;} drawCal(); };
 
-// ---------- Attendance (NRC-like) ----------
-const last16 = weeks.slice(-17, -1); // last 16 full weeks
-const qual = last16.filter(w=>w.n>=1).length, qual3 = last16.filter(w=>w.n>=GOAL_WEEK).length;
-const attCard = card('c7', `<div class="row"><div><h2>Посещаемость</h2><div class="sub">цель ${GOAL_WEEK} тренировки в неделю · дни клуба Вт / Чт / Сб</div></div><div class="seg" id="attseg"><button class="on" data-v="w">Недели</button><button data-v="m">Месяцы</button></div></div>
-<div class="card" style="background:var(--card2);border:none;padding:14px 16px;margin-bottom:12px">
-  <div class="goalhead"><span>Недели с ${GOAL_WEEK}+ тренировками</span><b>${qual3} / 16</b></div><div class="bar"><i style="width:${qual3/16*100}%"></i></div>
-  <div class="sub">последние 16 полных недель · недель хотя бы с 1 тренировкой: ${qual} / 16</div>
-</div><div id="att" class="att"></div>`);
-function drawAtt(v){
-  const el = $('#att');
-  if(v==='w'){
-    el.innerHTML = weeks.slice(-26).reverse().map((w,idx)=>{
-      const cur = idx===0; const end = addDays(w.mon,6);
-      const club = CLUB_DAYS.map(i=>`<span class="${w.days.has(i)?'yes':'no'}">${DOW[i]} ${w.days.has(i)?'✓':'✕'}</span>`).join('');
-      const extra = [...w.days].filter(i=>!CLUB_DAYS.includes(i)).map(i=>`<span class="extra">+${DOW[i]}</span>`).join('');
-      return `<div class="wkrow ${w.n===0&&!cur?'zero':''} ${cur?'cur':''}"><div><div class="d">${range(w.mon,end)}${cur?' <span class="m">· эта неделя</span>':''}</div><div class="days">${club}${extra}</div></div><div style="text-align:right"><div class="cnt">${w.n}/${GOAL_WEEK}</div><div class="sub">${f1(w.km)} км</div></div></div>`;
-    }).join('');
-  } else {
-    const rows=[]; for(let i=0;i<12;i++){ const d=new Date(today.getFullYear(), today.getMonth()-i, 1); rows.push(monthAgg(d.getFullYear(), d.getMonth())); }
-    el.innerHTML = rows.map((m,i)=>`<div class="wkrow ${m.n===0&&i?'zero':''} ${i===0?'cur':''}"><div style="flex:1"><div class="d">${MONTHS_FULL[m.mo]} ${m.y}${i===0?' <span class="m">· этот месяц</span>':''}</div><div class="bar" style="margin:8px 0 0;height:8px"><i style="width:${Math.min(100,m.n/GOAL_MONTH*100)}%"></i></div></div><div style="text-align:right;min-width:70px"><div class="cnt">${m.n}/${GOAL_MONTH}</div><div class="sub">${f1(m.km)} км</div></div></div>`).join('');
-  }
-}
-drawAtt('w');
-$('#attseg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)); drawAtt(b.dataset.v); });
-
 // ---------- Monthly volume bars ----------
-const mvCard = card('c5', `<h2>Объём по месяцам</h2><div class="sub">км за месяц, последние 12 месяцев</div><div id="mv" style="margin-top:14px"></div>
+const mvCard = card('c7', `<h2>Объём по месяцам</h2><div class="sub">км за месяц, последние 12 месяцев</div><div id="mv" style="margin-top:14px"></div>
 <h2 style="margin-top:22px">По дням недели</h2><div class="sub">сколько пробежек приходится на каждый день</div><div id="dow" style="margin-top:12px"></div>`);
 function barChart(el, items, {fmt, tipFn, H=200, color='#ff6a1f'}){
   const W=Math.max(280, el.clientWidth||520), padB=22, padT=18; const max=Math.max(1,...items.map(i=>i.v)); const bw=(W)/items.length; const gap=Math.max(4,bw*.28);
@@ -289,7 +264,7 @@ function barChart(el, items, {fmt, tipFn, H=200, color='#ff6a1f'}){
   barChart($('#dow'), cnt.map((v,i)=>({v,label:DOW[i],hi:true,showVal:true,i})), {H:150, fmt:v=>v, color:'#c6f432', tipFn:it=>`<b>${DOW[it.i]}</b>: ${it.v} ${plural(it.v,'пробежка','пробежки','пробежек')}<br><span class="m">${f0(kms[it.i])} км</span>`}); }
 
 // ---------- Pace trend ----------
-const ptCard = card('c7', `<div class="row"><div><h2>Динамика темпа</h2><div class="sub">каждая точка — пробежка, линия — среднее по 10 пробежкам · выше = быстрее</div></div><div class="seg" id="ptseg"><button data-d="90">3 мес</button><button class="on" data-d="365">Год</button><button data-d="0">Всё</button></div></div><div id="pt"></div>`);
+const ptCard = card('c12', `<div class="row"><div><h2>Динамика темпа</h2><div class="sub">каждая точка — пробежка, линия — среднее по 10 пробежкам · выше = быстрее</div></div><div class="seg" id="ptseg"><button data-d="90">3 мес</button><button class="on" data-d="365">Год</button><button data-d="0">Всё</button></div></div><div id="pt"></div>`);
 function drawPace(days){
   const from = days? addDays(today,-days) : first; const rs = runs.filter(r=>r.date>=from && r.km>=1 && r.pace>150 && r.pace<900);
   const el=$('#pt'); el.innerHTML=''; if(rs.length<2){ el.innerHTML='<div class="empty">Мало данных</div>'; return; }
