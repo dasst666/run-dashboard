@@ -3,7 +3,7 @@ name: Fetch routes for the Reel
 on:
   push:
     branches: [claude/project-thread-24gm10]
-    paths: ["reel/fetch_routes.py", "reel/routes_cert.pem", ".github/workflows/reel-routes.yml"]
+    paths: ["reel/fetch_routes.py", "reel/probe.py", "reel/routes_cert.pem", ".github/workflows/reel-routes.yml"]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
       - name: Fetch and encrypt routes
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
-        run: python reel/fetch_routes.py
+        run: PYTHONPATH=reel python reel/probe.py
       - uses: actions/upload-artifact@v4
         with:
           name: routes-encrypted
