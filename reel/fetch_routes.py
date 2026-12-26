@@ -18,7 +18,7 @@ from fetch_health import BASE, Api  # noqa: E402
 
 YEAR = int(os.environ.get("REEL_YEAR", "2026"))
 PAGE = 100
-MAX_POINTS = 500
+MAX_POINTS = 4000
 SEMICIRCLE = 180 / 2 ** 31
 
 
@@ -96,9 +96,11 @@ def main():
     api = Api(key)
     out = []
     for a in fetch_runs(api):
-        out.append({"start": a["startTimeLocal"], "type": a["activityType"]["typeKey"],
+        out.append({"id": a["activityId"], "name": a.get("activityName"),
+                    "start": a["startTimeLocal"], "type": a["activityType"]["typeKey"],
                     "distance": a.get("distance") or 0,
                     "moving": a.get("movingDuration") or a.get("duration") or 0,
+                    "duration": a.get("duration") or 0,
                     "gain": a.get("elevationGain") or 0,
                     "route": fetch_shape(api, a["activityId"])})
         time.sleep(0.5)
