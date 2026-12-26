@@ -1,0 +1,27 @@
+name: Fetch routes for the Reel
+
+on:
+  push:
+    branches: [claude/project-thread-24gm10]
+    paths: ["reel/fetch_routes.py", "reel/routes_cert.pem", ".github/workflows/reel-routes.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  routes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and encrypt routes
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+        run: python reel/fetch_routes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routes-encrypted
+          path: reel/routes.enc
+          retention-days: 1
